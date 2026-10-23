@@ -24,11 +24,16 @@ jobs:
           submodules: true
           fetch-depth: 0
 
+      - name: install system packages
+        run: |
+          sudo apt -y update
+          sudo apt -y install libgmp-dev libmpfr-dev zlib1g-dev
+
       - name: make build directory
         run: mkdir build_dir
 
       - name: cmake configure
-        run: cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug
+        run: cmake .. -DCMAKE_BUILD_TYPE=Debug
         working-directory: build_dir
 
       - name: cmake build

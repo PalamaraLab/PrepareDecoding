@@ -23,30 +23,24 @@ jobs:
             arch: x86_64
             py-vers-full: cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
             py-vers-pr: cp311-*
-            before-all: yum groupinstall -y "Development Tools" && dnf -y install ninja-build pkgconf openssl-devel zlib-devel bzip2-devel xz-devel
+            before-all: dnf -y install gmp-devel mpfr-devel zlib-devel
             extra-env: ""
             mdt: ""
           - os: ubuntu-24.04-arm
             arch: aarch64
             py-vers-full: cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
             py-vers-pr: cp312-*
-            before-all: yum groupinstall -y "Development Tools" && dnf -y install ninja-build pkgconf openssl-devel zlib-devel bzip2-devel xz-devel
+            before-all: dnf -y install gmp-devel mpfr-devel zlib-devel
             extra-env: ""
             mdt: ""
-          - os: macos-15-intel
-            arch: x86_64
-            py-vers-full: cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
-            py-vers-pr: cp313-*
-            before-all: brew install pkg-config automake autoconf autoconf-archive libtool ninja openssl zlib bzip2 xz
-            extra-env: CC=clang CXX=clang++
-            mdt: 11
+          # Homebrew libraries target the runner's macOS version, so the deployment target must match it
           - os: macos-15
             arch: arm64
             py-vers-full: cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
             py-vers-pr: cp314-*
-            before-all: brew install pkg-config automake autoconf autoconf-archive libtool ninja openssl zlib bzip2 xz
+            before-all: brew install gmp mpfr
             extra-env: CC=clang CXX=clang++
-            mdt: 11
+            mdt: 15
 
     env:
       CIBW_BUILD: ${{ github.event_name != 'pull_request' && matrix.py-vers-full || matrix.py-vers-pr }}
@@ -55,7 +49,7 @@ jobs:
       CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
       CIBW_BEFORE_ALL: ${{ matrix.before-all }}
       CIBW_BEFORE_BUILD: pip install --upgrade pip setuptools wheel ninja numpy cython
-      CIBW_ENVIRONMENT: VCPKG_BUILD_TYPE=release ${{ matrix.extra-env }}
+      CIBW_ENVIRONMENT: ${{ matrix.extra-env }}
       MACOSX_DEPLOYMENT_TARGET: ${{ matrix.mdt }}
 
     steps:

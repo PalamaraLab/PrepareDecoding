@@ -29,18 +29,19 @@ jobs:
 
       - name: install analysers
         run: |
-          sudo apt -y install cppcheck
+          sudo apt -y update
+          sudo apt -y install cppcheck libgmp-dev libmpfr-dev zlib1g-dev
 
       - name: compile with cppcheck
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_CPPCHECK=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_CPPCHECK=ON
           cmake --build . --parallel 2 --target prepare_decoding_lib prepare_decoding_exe
         working-directory: build_dir
 
       - name: compile with clang tidy
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_CLANG_TIDY=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_CLANG_TIDY=ON
           cmake --build . --parallel 2 --target prepare_decoding_lib prepare_decoding_exe
         working-directory: build_dir

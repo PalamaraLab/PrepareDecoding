@@ -23,6 +23,11 @@ jobs:
           submodules: true
           fetch-depth: 0
 
+      - name: install system packages
+        run: |
+          sudo apt -y update
+          sudo apt -y install libgmp-dev libmpfr-dev zlib1g-dev
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -41,7 +46,7 @@ jobs:
 
       - name: compile prepare decoding
         run: |
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Release
+          cmake .. -DCMAKE_BUILD_TYPE=Release
           cmake --build . --parallel 4 --target prepare_decoding_exe
         working-directory: build_dir
 

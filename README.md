@@ -20,7 +20,7 @@ Most functionality is available through a Python package which can be installed 
 pip install asmc-preparedecoding
 ```
 
-This Python package is currently available on Linux and macOS, x86_64 and arm64.
+This Python package is currently available on Linux (x86_64 and aarch64) and macOS (Apple Silicon).
 
 Examples for using the Python package can be found in the following Jupyter notebook:
 - [creating decoding quantities](notebooks/CreatingDecodingQuantities.ipynb)
@@ -34,31 +34,29 @@ jupyter-notebook notebooks/CreatingDecodingQuantities.ipynb
 
 ### Compiling the C++ library and executable
 
-Get the source, together with the [vcpkg](https://github.com/microsoft/vcpkg) submodule:
+Get the source:
 
 ```bash
-git clone --recurse-submodules https://github.com/PalamaraLab/PrepareDecoding.git
+git clone https://github.com/PalamaraLab/PrepareDecoding.git
 cd PrepareDecoding
 ```
 
-The recommended way to install dependencies is via the [vcpkg](https://github.com/microsoft/vcpkg) submodule.
-If you have checked out this submodule, the dependencies will be automatically installed when you run the CMake configuration step (below).
-
-Several additional system dependencies should be obtained from your package manager prior to the CMake configuration step:
+GMP, MPFR and zlib should be obtained from your package manager prior to the CMake configuration step.
+Other dependencies (Eigen, {fmt}, cereal and cxxopts) are fetched automatically by CMake.
 
 - Ubuntu/Debian:
     ```bash
-    sudo apt install cmake
+    sudo apt install cmake libgmp-dev libmpfr-dev zlib1g-dev
     ```
 
 - CentOS/Fedora:
     ```bash
-    sudo yum install cmake
+    sudo dnf install cmake gmp-devel mpfr-devel zlib-devel
     ```
 
 - macOS:
     ```bash
-    brew install libomp pkg-config automake autoconf autoconf-archive libtool cmake
+    brew install cmake gmp mpfr
     ```
 
 ### Configuring and compiling the project
@@ -98,7 +96,7 @@ cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
 cmake --build . --parallel 2 --target unit_tests
 ctest -j2 --output-on-failure
 lcov --directory . --capture --output-file coverage.info
-lcov --remove coverage.info '/usr/*' '*/vcpkg/*' '*/test/*' --output-file coverage.info
+lcov --remove coverage.info '/usr/*' '*/_deps/*' '*/test/*' --output-file coverage.info
 lcov --list coverage.info
 ```
 
@@ -127,7 +125,7 @@ This project is configured to work with various LLVM sanitisers.
 Enable the relevant option, compile with `clang++`, and run the unit tests.
 
 ```bash
-cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_{{{SANITISER}}}=ON
+cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_{{{SANITISER}}}=ON
 cmake --build . --parallel 2 --target unit_tests
 ./test/unit_tests
 ```
@@ -142,7 +140,7 @@ where `{{{SANITISER}}}` is one of:
 
 ## For developers: making a release
 
-- Bump the version number in [pyproject.toml](pyproject.toml), [CMakeLists.txt](CMakeLists.txt), and [vcpkg.json](vcpkg.json)
+- Bump the version number in [pyproject.toml](pyproject.toml) and [CMakeLists.txt](CMakeLists.txt)
 - Update [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - Ensure supported python versions are up-to-date in [pyproject.toml](pyproject.toml)
 - Push changes and check that all [GitHub workflows](https://github.com/PalamaraLab/PrepareDecoding/actions) pass

@@ -24,37 +24,42 @@ jobs:
           submodules: true
           fetch-depth: 0
 
+      - name: install system packages
+        run: |
+          sudo apt -y update
+          sudo apt -y install libgmp-dev libmpfr-dev zlib1g-dev
+
       - name: make build directory
         run: mkdir build_dir
 
       - name: address sanitiser
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_ADDRESS=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_ADDRESS=ON
           cmake --build . --parallel 4 --target unit_tests
           ./test/unit_tests ~"Test prepare decoding"
         working-directory: build_dir
 
       - name: leak sanitiser
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_LEAK=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_LEAK=ON
           cmake --build . --parallel 4 --target unit_tests
           ./test/unit_tests
         working-directory: build_dir
 
       - name: undefined behaviour sanitiser
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_UNDEFINED_BEHAVIOUR=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_UNDEFINED_BEHAVIOUR=ON
           cmake --build . --parallel 4 --target unit_tests
           ./test/unit_tests
         working-directory: build_dir
 
       - name: thread sanitiser
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_THREAD=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_THREAD=ON
           cmake --build . --parallel 4 --target unit_tests
           ./test/unit_tests ~"Test prepare decoding"
         working-directory: build_dir

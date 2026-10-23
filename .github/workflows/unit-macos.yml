@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
 
       - name: install system packages
-        run: brew install pkg-config automake autoconf autoconf-archive libtool ninja openssl zlib bzip2 xz
+        run: brew install gmp mpfr
 
       - name: make build directory
         run: mkdir build_dir
