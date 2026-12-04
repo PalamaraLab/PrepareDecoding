@@ -26,13 +26,14 @@ set_project_warnings(project_warnings)
 include(cmake/Sanitisers.cmake)
 enable_sanitisers(project_settings)
 
-# allow for static analysis options
-include(cmake/StaticAnalysers.cmake)
-
 option(BUILD_SHARED_LIBS "Enable compilation of shared libraries" OFF)
 option(ENABLE_TESTING "Enable Test Builds" ON)
 
+# Fetch dependencies before enabling static analysis, so that clang-tidy and cppcheck don't analyse their sources
 include(cmake/Dependencies.cmake)
+
+# allow for static analysis options
+include(cmake/StaticAnalysers.cmake)
 
 add_subdirectory(src)
 add_subdirectory(exe)
