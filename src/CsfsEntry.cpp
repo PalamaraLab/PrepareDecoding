@@ -9,6 +9,7 @@
 #include <fmt/ranges.h>
 #include <fmt/ostream.h>
 
+#include <limits>
 #include <stdexcept>
 
 namespace asmc {
@@ -30,7 +31,9 @@ CSFSEntry::CSFSEntry(std::vector<double> timeVector, std::vector<double> sizeVec
 }
 
 std::string CSFSEntry::toString() const {
-  Eigen::IOFormat csfsFmt(Eigen::FullPrecision, Eigen::DontAlignCols, " ", "\n");
+  // Eigen's FullPrecision meant digits10 (15 significant digits) up to Eigen 3.4, and means max_digits10 (17) from
+  // Eigen 5. Ask for digits10 explicitly, so that CSFS files are unchanged.
+  Eigen::IOFormat csfsFmt(std::numeric_limits<double>::digits10, Eigen::DontAlignCols, " ", "\n");
   return fmt::format("Time:\t{}\nSize:\t{}\nMu:\t{}\nSamples:\t{}\nInterval:\t{:#}\t{:#}\n{}",
                      fmt::format("{:#}", fmt::join(mTimeVector, " ")), fmt::format("{:#}", fmt::join(mSizeVector, " ")),
                      mMu, mSamples, mFrom, mTo, mCSFS.format(csfsFmt));

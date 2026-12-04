@@ -62,6 +62,9 @@ function(set_project_warnings project_name)
 #      -Wduplicated-branches # warn if if / else branches have duplicated code
       -Wlogical-op # warn about logical operations being used where bitwise were probably wanted
       -Wuseless-cast # warn if you perform a cast to the same type
+      # GCC runs this check after inlining, so it reports false positives inside Eigen's fixed-size LU (used by
+      # MatrixBase::exp) even though Eigen's headers are system headers. Keep the warning, but don't fail on it.
+      -Wno-error=null-dereference
   )
 
   if(MSVC)

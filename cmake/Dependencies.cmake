@@ -12,13 +12,13 @@ if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
 
-# Eigen: header-only. Its own CMakeLists.txt configures tests and documentation and does not support current CMake, so
-# point SOURCE_SUBDIR at a directory with no CMakeLists.txt: FetchContent then only downloads the headers, and we
-# define the Eigen3::Eigen target ourselves.
+# Eigen: header-only. We need only the headers, not the tests, documentation and BLAS/LAPACK builds its own
+# CMakeLists.txt configures, so point SOURCE_SUBDIR at a directory with no CMakeLists.txt: FetchContent then only
+# downloads the headers, and we define the Eigen3::Eigen target ourselves.
 FetchContent_Declare(
         eigen
-        URL https://gitlab.com/libeigen/eigen/-/archive/3.3.9/eigen-3.3.9.tar.gz
-        URL_HASH SHA256=7985975b787340124786f092b3a07d594b2e9cd53bbfe5f3d9b1daee7d55f56f
+        URL https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz
+        URL_HASH SHA256=e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec
         SOURCE_SUBDIR do-not-add-subdirectory
 )
 FetchContent_MakeAvailable(eigen)

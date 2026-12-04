@@ -2,6 +2,7 @@
 // See accompanying LICENSE and COPYING for copyright notice and full details.
 
 #include <algorithm>
+#include <cassert>
 #include <fstream>
 #include <iostream>
 #include <fmt/core.h>

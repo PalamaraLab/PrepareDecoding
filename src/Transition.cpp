@@ -20,6 +20,7 @@
 #include <fmt/ranges.h>
 
 #include <array>
+#include <cassert>
 #include <vector>
 
 #include <unsupported/Eigen/MatrixFunctions>

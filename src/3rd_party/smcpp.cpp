@@ -218,6 +218,7 @@ template<>
 struct NumTraits<mpq_class> : NumTraits<long long> // permits to get the epsilon, dummy_precision, lowest, highest functions
 {
   typedef mpq_class Real;
+  typedef mpq_class Literal;
   typedef mpq_class Nested;
   enum {
     IsComplex = 0,

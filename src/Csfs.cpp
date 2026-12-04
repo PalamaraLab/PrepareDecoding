@@ -5,6 +5,7 @@
 
 #include "EigenTypes.hpp"
 
+#include <cassert>
 #include <iostream>
 #include <fstream>
 #include <fmt/core.h>
