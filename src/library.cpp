@@ -4,7 +4,7 @@
 #include "library.hpp"
 
 #include <Eigen/Dense>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <zlib.h>
 
 std::string hello() {

@@ -161,7 +161,7 @@ void DecodingQuantities::saveDecodingQuantities(std::string_view outputFileRoot)
 void DecodingQuantities::saveIntervals(std::string_view outputFileRoot) {
   auto fmtOutFile = fmt::output_file(fmt::format("{}.intervalsInfo", outputFileRoot));
   for (auto i = 0ul; i < mExpectedTimes.size(); i++) {
-    fmtOutFile.print("{:#}\t{:#}\t{:#}\n", mDiscretization.at(i), mExpectedTimes.at(i), mDiscretization.at(i + 1ul));
+    fmtOutFile.print("{}\t{}\t{}\n", mDiscretization.at(i), mExpectedTimes.at(i), mDiscretization.at(i + 1ul));
   }
 }
 

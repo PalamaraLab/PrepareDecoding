@@ -25,7 +25,7 @@ CSFSEntry::CSFSEntry(std::vector<double> timeVector, std::vector<double> sizeVec
 
     const std::string errorMessage =
         fmt::format("Time vector:\n{}\nSize vector:\n{}\n{}\nFrom: {} To: {}\nMalformed CSFS entry.",
-                    mTimeVector, mSizeVector, mCSFS, mFrom, mTo);
+                    mTimeVector, mSizeVector, fmt::streamed(mCSFS), mFrom, mTo);
     throw std::runtime_error(errorMessage);
   }
 }
@@ -34,9 +34,8 @@ std::string CSFSEntry::toString() const {
   // Eigen's FullPrecision meant digits10 (15 significant digits) up to Eigen 3.4, and means max_digits10 (17) from
   // Eigen 5. Ask for digits10 explicitly, so that CSFS files are unchanged.
   Eigen::IOFormat csfsFmt(std::numeric_limits<double>::digits10, Eigen::DontAlignCols, " ", "\n");
-  return fmt::format("Time:\t{}\nSize:\t{}\nMu:\t{}\nSamples:\t{}\nInterval:\t{:#}\t{:#}\n{}",
-                     fmt::format("{:#}", fmt::join(mTimeVector, " ")), fmt::format("{:#}", fmt::join(mSizeVector, " ")),
-                     mMu, mSamples, mFrom, mTo, mCSFS.format(csfsFmt));
+  return fmt::format("Time:\t{}\nSize:\t{}\nMu:\t{}\nSamples:\t{}\nInterval:\t{}\t{}\n{}", fmt::join(mTimeVector, " "),
+                     fmt::join(mSizeVector, " "), mMu, mSamples, mFrom, mTo, fmt::streamed(mCSFS.format(csfsFmt)));
 }
 
 } // namespace asmc

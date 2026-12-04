@@ -1,8 +1,8 @@
 # This file is part of https://github.com/PalamaraLab/PrepareDecoding which is released under the GPL-3.0 license.
 # See accompanying LICENSE and COPYING for copyright notice and full details.
 
-# Header-only and small C++ dependencies, fetched at configure time and pinned to the versions previously provided by
-# vcpkg. GMP, MPFR and zlib come from the system package manager (see src/CMakeLists.txt).
+# Header-only and small C++ dependencies, fetched at configure time and pinned by hash. GMP, MPFR and zlib come from
+# the system package manager (see src/CMakeLists.txt).
 
 include(FetchContent)
 set(FETCHCONTENT_QUIET ON)
@@ -28,8 +28,8 @@ add_library(Eigen3::Eigen ALIAS eigen_headers)
 
 FetchContent_Declare(
         fmt
-        URL https://github.com/fmtlib/fmt/archive/refs/tags/7.1.3.tar.gz
-        URL_HASH SHA256=5cae7072042b3043e12d53d50ef404bbb76949dad1de368d7f993a15c8c05ecc
+        URL https://github.com/fmtlib/fmt/archive/refs/tags/12.2.1.tar.gz
+        URL_HASH SHA256=449374d74f31b67796dece454d59b93e6f1538efcce0e9ac78000c98142c139e
 )
 FetchContent_MakeAvailable(fmt)
 set_target_properties(fmt PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -45,8 +45,8 @@ FetchContent_MakeAvailable(cereal)
 
 FetchContent_Declare(
         cxxopts
-        URL https://github.com/jarro2783/cxxopts/archive/refs/tags/v3.0.0.tar.gz
-        URL_HASH SHA256=36f41fa2a46b3c1466613b63f3fa73dc24d912bc90d667147f1e43215a8c6d00
+        URL https://github.com/jarro2783/cxxopts/archive/refs/tags/v3.3.1.tar.gz
+        URL_HASH SHA256=3bfc70542c521d4b55a46429d808178916a579b28d048bd8c727ee76c39e2072
 )
 FetchContent_MakeAvailable(cxxopts)
 
