@@ -25,18 +25,20 @@ double hypergeometricPmf(const int populationSize, const int numberOfSuccesses, 
   assert(observedSuccesses <= sampleSize);
   assert(observedSuccesses <= numberOfSuccesses);
 
-  const long double num1 = std::lgamma(1.L + numberOfSuccesses);
-  const long double num2 = std::lgamma(1.L + sampleSize);
-  const long double num3 = std::lgamma(1.L + populationSize - numberOfSuccesses);
-  const long double num4 = std::lgamma(1.L + populationSize - sampleSize);
-
-  const long double den1 = std::lgamma(1.L + observedSuccesses);
-  const long double den2 = std::lgamma(1.L + populationSize);
-  const long double den3 = std::lgamma(1.L + numberOfSuccesses - observedSuccesses);
-  const long double den4 = std::lgamma(1.L + sampleSize - observedSuccesses);
-  const long double den5 = std::lgamma(1.L + populationSize + observedSuccesses - numberOfSuccesses - sampleSize);
-
-  return static_cast<double>(std::exp(num1 + num2 + num3 + num4 - den1 - den2 - den3 - den4 - den5));
+  // With N = populationSize, K = numberOfSuccesses, n = sampleSize and k = observedSuccesses, the PMF
+  //   C(K, k) C(N - K, n - k) / C(N, n) = prod_{i<k} (n - i)/(i + 1) (K - i)/(N - i) * prod_{j<n-k} (N - K - j)/(N - k - j)
+  // is computed as this product, which is accurate to about n ulp on every platform. A sum of log-gamma terms of
+  // order N log N cancels too much: it loses ~1e-10 relative precision unless long double is wider than double,
+  // which it is not on macOS on Apple silicon.
+  double pmf = 1.0;
+  for (int i = 0; i < observedSuccesses; ++i) {
+    pmf *= (static_cast<double>(sampleSize - i) / (i + 1)) *
+           (static_cast<double>(numberOfSuccesses - i) / (populationSize - i));
+  }
+  for (int j = 0; j < sampleSize - observedSuccesses; ++j) {
+    pmf *= static_cast<double>(populationSize - numberOfSuccesses - j) / (populationSize - observedSuccesses - j);
+  }
+  return pmf;
 }
 
 std::string readNextLineFromGzip(gzFile& gzFileHandle) {
