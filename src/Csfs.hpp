@@ -57,7 +57,7 @@ public:
   void saveCsfs(std::string_view outputFileRoot) const;
 
   void fixAscertainment(Data data, unsigned int samples, Transition transition);
-  static mat_dt computeClassicEmission(std::vector<double> expectedTimes, double mu);
+  static mat_dt computeClassicEmission(const std::vector<double>& expectedTimes, double mu);
   void computeArraySamplingFactors(Data data, unsigned int samples, Transition transition);
   void applyFactors();
   static std::map<double, CSFSEntry> foldCSFS(std::map<double, CSFSEntry> csfsMap);

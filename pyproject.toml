@@ -1,6 +1,7 @@
 [build-system]
 requires = [
-    "scikit-build-core>=0.11.6",
+    "scikit-build-core>=1.1",
+    # Keep in step with the version cmake/Dependencies.cmake fetches for plain CMake builds
     "pybind11==3.1.0"
 ]
 build-backend = "scikit_build_core.build"
@@ -13,7 +14,8 @@ description = "Prepare decoding quantities for ASMC & FastSMC"
 authors = [
     { name = "PalamaraLab (https://palamaralab.github.io/)" }
 ]
-requires-python = ">=3.10"
+# Wheels are built for every Python this allows (see [tool.cibuildwheel])
+requires-python = ">=3.11"
 
 dependencies = [
     'numpy',
@@ -23,7 +25,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -32,16 +33,23 @@ classifiers = [
 ]
 
 [tool.scikit-build]
+# Use the defaults of the scikit-build-core version required above, so a newer one doesn't change the build
 minimum-version = "build-system.requires"
 build.verbose = true
 cmake.build-type = "Release"
 build.targets = ["preparedecoding_python_bindings"]
 wheel.packages = ["src/asmc"]
-metadata.readme.provider = "scikit_build_core.metadata.fancy_pypi_readme"
+# The SDist needs only what builds the package: leave out CI configuration, notebooks, docs and the 53 MB of
+# regression test data
+sdist.exclude = [".github", "docs", "notebooks", "test/regression", "utils"]
 
 [tool.scikit-build.cmake.define]
 PREPARE_DECODING_PYTHON_BINDINGS = "ON"
 PREPARE_DECODING_BUILDING_FROM_PYPROJECT = "ON"
+ENABLE_TESTING = "OFF"
+
+[[tool.dynamic-metadata]]
+provider = "scikit_build_core.metadata.fancy_pypi_readme"
 
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"
@@ -51,3 +59,20 @@ path = "PyPI_README.md"
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
 path = "RELEASE_NOTES.md"
+
+# Wheels: build with `uvx cibuildwheel` (Linux needs Docker or Podman). Python versions come from requires-python, and
+# cibuildwheel builds free-threaded (3.14t+) wheels too: the module doesn't declare itself GIL-free, so importing it
+# re-enables the GIL.
+[tool.cibuildwheel]
+skip = "*-musllinux_*"
+test-requires = "numpy"
+# Check every wheel against the regression reference outputs, which covers the libraries each wheel bundles
+test-command = "cd {project}/test/regression && bash test_prepare_python.sh"
+
+[tool.cibuildwheel.linux]
+before-all = "dnf -y install gmp-devel mpfr-devel zlib-devel"
+
+[tool.cibuildwheel.macos]
+before-all = "brew install gmp mpfr"
+# Homebrew's libraries target the macOS version they were built on: the deployment target must match the build machine
+environment = { MACOSX_DEPLOYMENT_TARGET = "15.0" }

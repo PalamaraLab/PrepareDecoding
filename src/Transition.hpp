@@ -60,8 +60,8 @@ class Transition {
                TransitionType type);
     static std::vector<double> getTimeExponentialQuantiles(int numQuantiles, const std::vector<double>& timeVector,
                                                            const std::vector<double>& sizeFromVector);
-    static std::vector<double> getTimeErlangQuantiles(int numQuantiles, std::vector<double> timeVector,
-                                               std::vector<double> sizeFromVector);
+    static std::vector<double> getTimeErlangQuantiles(int numQuantiles, const std::vector<double>& timeVector,
+                                                      const std::vector<double>& sizeFromVector);
     double cumulativeCoalesceFromStoT(double timeS, double timeT);
     std::tuple<vec_dt, vec_dt, vec_dt, vec_dt> getLinearTimeDecodingQuantitiesAndMatrixGivenDistance(double rho);
     std::vector<double>& getTime() { return mTime; }

@@ -1,9 +1,10 @@
-[![Unit tests: Ubuntu](https://github.com/PalamaraLab/PrepareDecoding/workflows/Unit%20tests:%20Ubuntu/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
-[![Unit tests: macOS](https://github.com/PalamaraLab/PrepareDecoding/workflows/Unit%20tests:%20macOS/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
-[![Regression test](https://github.com/PalamaraLab/PrepareDecoding/workflows/Regression%20test/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
+[![Unit tests: Ubuntu](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/unit-ubuntu.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/unit-ubuntu.yml)
+[![Unit tests: macOS](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/unit-macos.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/unit-macos.yml)
+[![Regression test](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/regression.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/regression.yml)
+[![Python wheels](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/python-wheels.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/python-wheels.yml)
 
-[![Static analysis checks](https://github.com/PalamaraLab/PrepareDecoding/workflows/Static%20analysis%20checks/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
-[![Sanitiser checks](https://github.com/PalamaraLab/PrepareDecoding/workflows/Sanitiser%20checks/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
+[![Static analysis checks](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/static-analysis.yml)
+[![Sanitiser checks](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/sanitisers.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/sanitisers.yml)
 [![codecov](https://codecov.io/gh/PalamaraLab/PrepareDecoding/branch/main/graph/badge.svg)](https://codecov.io/gh/PalamaraLab/PrepareDecoding)
 
 # Prepare Decoding
@@ -41,8 +42,9 @@ git clone https://github.com/PalamaraLab/PrepareDecoding.git
 cd PrepareDecoding
 ```
 
+You need a C++17 compiler and CMake 3.25 or later (`pip install cmake` gets a recent one).
 GMP, MPFR and zlib should be obtained from your package manager prior to the CMake configuration step.
-Other dependencies (Eigen, {fmt}, cereal and cxxopts) are fetched automatically by CMake.
+Other dependencies (Eigen, {fmt}, cereal, cxxopts, and Catch2 for the tests) are fetched automatically by CMake.
 
 - Ubuntu/Debian:
     ```bash
@@ -104,8 +106,11 @@ lcov --list coverage.info
 
 This project is configured to work with [clang tidy](https://clang.llvm.org/extra/clang-tidy/) and [cppcheck](http://cppcheck.sourceforge.net/).
 Enable the relevant option and compile with `clang++`.
+Any finding fails the build, in CI too: fix it, or suppress a false positive where it occurs with a comment saying why
+(see [cmake/StaticAnalysers.cmake](cmake/StaticAnalysers.cmake)).
+The checks clang-tidy runs are listed in [.clang-tidy](.clang-tidy).
 
-For clang tidy:
+For clang tidy (add `-DCLANGTIDY=/path/to/clang-tidy-NN` to choose a version):
 
 ```bash
 cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_CLANG_TIDY=ON
@@ -138,14 +143,64 @@ where `{{{SANITISER}}}` is one of:
 - [THREAD](https://clang.llvm.org/docs/ThreadSanitizer.html)
 
 
-## For developers: making a release
+## For developers: maintaining the project
+
+### Versions to check occasionally
+
+Last reviewed: December 2026.
+
+Dependabot updates the GitHub Actions (pinned by commit SHA) weekly. Everything else below is updated by hand: check
+each for a newer release every few months, and when a new Python version comes out.
+
+| What | Version | Where it is set |
+|------|---------|-----------------|
+| [Eigen](https://gitlab.com/libeigen/eigen/-/releases) | 5.0.1 | [cmake/Dependencies.cmake](cmake/Dependencies.cmake) |
+| [{fmt}](https://github.com/fmtlib/fmt/releases) | 12.2.1 | [cmake/Dependencies.cmake](cmake/Dependencies.cmake) |
+| [cereal](https://github.com/USCiLab/cereal/releases) | 1.3.2 | [cmake/Dependencies.cmake](cmake/Dependencies.cmake) |
+| [cxxopts](https://github.com/jarro2783/cxxopts/releases) | 3.3.1 | [cmake/Dependencies.cmake](cmake/Dependencies.cmake) |
+| [Catch2](https://github.com/catchorg/Catch2/releases) | 3.16.1 | [cmake/Dependencies.cmake](cmake/Dependencies.cmake) |
+| [pybind11](https://github.com/pybind/pybind11/releases) | 3.1.0 | [pyproject.toml](pyproject.toml) **and** [cmake/Dependencies.cmake](cmake/Dependencies.cmake): keep them equal |
+| [scikit-build-core](https://github.com/scikit-build/scikit-build-core/releases) | ≥ 1.1 | [pyproject.toml](pyproject.toml): the minimum also selects its default behaviour |
+| [cibuildwheel](https://github.com/pypa/cibuildwheel/releases) | 4.3.5 | [python-wheels.yml](.github/workflows/python-wheels.yml) (Dependabot) |
+| [zizmor](https://github.com/zizmorcore/zizmor/releases) | 1.31.1 | [zizmor-audit.yml](.github/workflows/zizmor-audit.yml) |
+| Python | 3.11 – 3.15 | see [adding a Python version](#adding-a-python-version) |
+| CI runners | Ubuntu 26.04, macOS 15 | [.github/workflows](.github/workflows) |
+| CI compilers | GCC 15, Clang 22 | [.github/workflows](.github/workflows) (`CXX`, and `CLANGTIDY` in static analysis) |
+| macOS deployment target | 15.0 | [pyproject.toml](pyproject.toml): must match the macOS runner, as Homebrew's libraries target it |
+| Minimum CMake | 3.25 | [CMakeLists.txt](CMakeLists.txt) (`cmake_minimum_required`), and this README |
+| C++ standard | C++17 | [CMakeLists.txt](CMakeLists.txt) |
+| GMP, MPFR, zlib | not pinned | system package managers: `apt`, `brew`, and `dnf` in the manylinux image |
+
+### Updating a dependency
+
+- **A C++ dependency**: in [cmake/Dependencies.cmake](cmake/Dependencies.cmake), change the archive URL and set
+  `URL_HASH` to the new archive's SHA256 (download it and run `sha256sum`).
+- **pybind11**: change both [pyproject.toml](pyproject.toml) and [cmake/Dependencies.cmake](cmake/Dependencies.cmake).
+- **The regression reference outputs** in [test/regression](test/regression) are never regenerated just to make a test
+  pass. If an update changes the output, find out why; regenerate them only for an intended change, in a commit of
+  its own that says what changed.
+
+### Adding a Python version
+
+cibuildwheel builds wheels for every Python version that `requires-python` in [pyproject.toml](pyproject.toml)
+allows, including free-threaded builds, once cibuildwheel itself supports that version. So:
+
+- update cibuildwheel (Dependabot usually has);
+- add the version's classifier to [pyproject.toml](pyproject.toml), and its column to the table in
+  [PyPI_README.md](PyPI_README.md);
+- consider moving [regression.yml](.github/workflows/regression.yml) and one of the `pr-build` entries in
+  [python-wheels.yml](.github/workflows/python-wheels.yml) to the new version.
+
+To drop a version, raise `requires-python` and remove its classifier.
+
+### Making a release
 
 - Bump the version number in [pyproject.toml](pyproject.toml) and [CMakeLists.txt](CMakeLists.txt)
 - Update [RELEASE_NOTES.md](RELEASE_NOTES.md)
-- Ensure supported python versions are up-to-date in [pyproject.toml](pyproject.toml)
 - Push changes and check that all [GitHub workflows](https://github.com/PalamaraLab/PrepareDecoding/actions) pass
 - Tag the commit in Git using syntax `vX.Y.Z`
-- Make a release on GitHub, which should trigger a new build that will upload Python wheels to PyPI
+- Make a release on GitHub. This builds the wheels and the source distribution for every Python version, and uploads
+  them to PyPI with [Trusted Publishing](https://docs.pypi.org/trusted-publishers/), through the `release` environment.
 
 
 ## License

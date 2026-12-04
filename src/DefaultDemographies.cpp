@@ -103,10 +103,7 @@ std::tuple<std::vector<double>, std::vector<double>> getBuiltInDemography(std::s
 }
 
 bool isValidDemography(std::string_view demoCode) {
-  if (std::find(std::begin(validDemographies), std::end(validDemographies), demoCode) != std::end(validDemographies)) {
-    return true;
-  }
-  return false;
+  return std::find(std::begin(validDemographies), std::end(validDemographies), demoCode) != std::end(validDemographies);
 }
 
 void saveDemography(std::string_view outputDir, std::string_view demoCode) {

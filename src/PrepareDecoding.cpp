@@ -69,6 +69,8 @@ DecodingQuantities calculateDecodingQuantities(CSFS& csfs, const Demography& dem
 
   // Build decoding quantities
   fmt::print("\nBuilding decoding quantities...\n");
+  // DecodingQuantities copies what it needs from csfs and transition, and keeps no reference to either
+  // cppcheck-suppress returnDanglingLifetime
   return DecodingQuantities(csfs, transition, mutRate);
 }
 
@@ -133,6 +135,8 @@ DecodingQuantities calculateCsfsAndDecodingQuantities(const Demography& demo, co
 
   auto csfs = CSFS::load(arrayTime, arraySize, mutRate, samples, froms, tos, csfses);
 
+  // The returned DecodingQuantities keeps no reference to csfs (see calculateDecodingQuantities)
+  // cppcheck-suppress returnDanglingLifetime
   return calculateDecodingQuantities(csfs, demo, disc, fileRoot, freq, mutRate, samples, std::move(arrayDisc));
 }
 

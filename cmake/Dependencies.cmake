@@ -1,16 +1,15 @@
 # This file is part of https://github.com/PalamaraLab/PrepareDecoding which is released under the GPL-3.0 license.
 # See accompanying LICENSE and COPYING for copyright notice and full details.
 
-# Header-only and small C++ dependencies, fetched at configure time and pinned by hash. GMP, MPFR and zlib come from
-# the system package manager (see src/CMakeLists.txt).
+# C++ dependencies, fetched at configure time and pinned by hash. GMP, MPFR and zlib come from the system package
+# manager (see src/CMakeLists.txt). To update one, change its URL and set URL_HASH to the new archive's SHA256
+# (download it and run `sha256sum`), then update the versions table in README.md.
+#
+# SYSTEM marks each dependency's headers as system headers, so our warnings (errors by default) are not raised for code
+# we don't own.
 
 include(FetchContent)
 set(FETCHCONTENT_QUIET ON)
-
-# Give extracted files the time of extraction, so changing a URL triggers a rebuild
-if(POLICY CMP0135)
-    cmake_policy(SET CMP0135 NEW)
-endif()
 
 # Eigen: header-only. We need only the headers, not the tests, documentation and BLAS/LAPACK builds its own
 # CMakeLists.txt configures, so point SOURCE_SUBDIR at a directory with no CMakeLists.txt: FetchContent then only
@@ -30,6 +29,7 @@ FetchContent_Declare(
         fmt
         URL https://github.com/fmtlib/fmt/archive/refs/tags/12.2.1.tar.gz
         URL_HASH SHA256=449374d74f31b67796dece454d59b93e6f1538efcce0e9ac78000c98142c139e
+        SYSTEM
 )
 FetchContent_MakeAvailable(fmt)
 set_target_properties(fmt PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -40,6 +40,7 @@ FetchContent_Declare(
         cereal
         URL https://github.com/USCiLab/cereal/archive/refs/tags/v1.3.2.tar.gz
         URL_HASH SHA256=16a7ad9b31ba5880dac55d62b5d6f243c3ebc8d46a3514149e56b5e7ea81f85f
+        SYSTEM
 )
 FetchContent_MakeAvailable(cereal)
 
@@ -47,12 +48,33 @@ FetchContent_Declare(
         cxxopts
         URL https://github.com/jarro2783/cxxopts/archive/refs/tags/v3.3.1.tar.gz
         URL_HASH SHA256=3bfc70542c521d4b55a46429d808178916a579b28d048bd8c727ee76c39e2072
+        SYSTEM
 )
 FetchContent_MakeAvailable(cxxopts)
 
-# Treat the fetched headers as system headers, as they were when provided by vcpkg, so that our warnings (errors by
-# default) are not raised for code we don't own.
-foreach(dependency fmt cereal cxxopts)
-    get_target_property(include_dirs ${dependency} INTERFACE_INCLUDE_DIRECTORIES)
-    set_target_properties(${dependency} PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${include_dirs}")
-endforeach()
+if(ENABLE_TESTING)
+    FetchContent_Declare(
+            Catch2
+            URL https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz
+            URL_HASH SHA256=d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d
+            SYSTEM
+    )
+    FetchContent_MakeAvailable(Catch2)
+endif()
+
+if(PREPARE_DECODING_PYTHON_BINDINGS)
+    # Find Python with CMake's FindPython module rather than pybind11's deprecated fallback
+    set(PYBIND11_FINDPYTHON ON)
+    if(PREPARE_DECODING_BUILDING_FROM_PYPROJECT)
+        # pip has installed the pybind11 that pyproject.toml pins: keep the version below in step with it
+        find_package(pybind11 CONFIG REQUIRED)
+    else()
+        FetchContent_Declare(
+                pybind11
+                URL https://github.com/pybind/pybind11/archive/refs/tags/v3.1.0.tar.gz
+                URL_HASH SHA256=ef712655692a2e9bf7bb7874c022564a45f91d847ddee987e720cd9e28849665
+                SYSTEM
+        )
+        FetchContent_MakeAvailable(pybind11)
+    endif()
+endif()

@@ -10,3 +10,15 @@ updates:
       actions:
         patterns:
           - "*"
+  # pyproject.toml: aimed at the pins in [build-system] requires (pybind11, scikit-build-core). A pybind11 update must
+  # also be made in cmake/Dependencies.cmake.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 14
+    groups:
+      python:
+        patterns:
+          - "*"

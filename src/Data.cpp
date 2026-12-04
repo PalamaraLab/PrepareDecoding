@@ -14,6 +14,7 @@
 #include <exception>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 
 namespace asmc {
 
@@ -35,6 +36,8 @@ void Data::addFreq(const Frequencies& freq) {
   mFreq = freq;
   if(mFreq.isBuiltIn()) {
     setHaploidSampleSize(mFreq.getNumSamples());
+  } else if (mFreq.isGz()) {
+    readMinorAlleleFrequenciesGz(mFreq.getFreqIdentifier());
   } else {
     readMinorAlleleFrequencies(mFreq.getFreqIdentifier());
   }
@@ -53,7 +56,7 @@ void Data::readMinorAlleleFrequenciesLine(const std::string& line) {
   double freq = {};
   unsigned int sampleSize = {};
   tokens >> chr >> SNP >> A1 >> A2 >> freq >> sampleSize;
-  if (sampleSize > mHaploidSampleSize) mHaploidSampleSize = sampleSize;
+  mHaploidSampleSize = std::max(mHaploidSampleSize, sampleSize);
   mAllSNPsFreq.emplace_back(freq);
   mAllSNPsMinorAlleles.emplace_back(
       static_cast<unsigned int>(static_cast<double>(sampleSize) * freq));
@@ -61,11 +64,14 @@ void Data::readMinorAlleleFrequenciesLine(const std::string& line) {
 }
 
 void Data::readMinorAlleleFrequenciesGz(std::string_view freqFile) {
-  std::string line;
-  auto gzFile = gzopen(freqFile.data(), "r");
+  const std::string fileName(freqFile);
+  auto gzFile = gzopen(fileName.c_str(), "r");
   if(gzFile) {
     readNextLineFromGzip(gzFile);  // ignore header
-    while(!gzeof(gzFile)) readMinorAlleleFrequenciesLine(line);
+    while(!gzeof(gzFile)) {
+      const std::string line = readNextLineFromGzip(gzFile);
+      if (!line.empty()) readMinorAlleleFrequenciesLine(line);
+    }
     gzclose(gzFile);
   } else {
     throw std::runtime_error(fmt::format("Could not read freq file: {}", freqFile));
@@ -73,9 +79,9 @@ void Data::readMinorAlleleFrequenciesGz(std::string_view freqFile) {
 }
 
 void Data::readMinorAlleleFrequencies(std::string_view freqFile) {
-  std::string line;
-  std::ifstream file(freqFile.data());
+  std::ifstream file{std::string(freqFile)};
   if (file.is_open()) {
+    std::string line;
     std::getline(file, line);  // Ignore header
     while(std::getline(file, line)) readMinorAlleleFrequenciesLine(line);
     file.close();
@@ -85,50 +91,60 @@ void Data::readMinorAlleleFrequencies(std::string_view freqFile) {
 }
 
 void Data::computeMinorAlleleFrequenciesFromHaps(std::string_view hapsFileRoot) {
-  std::string hapsFileName = identifyAppropriateHapsFile(hapsFileRoot);
-  std::stringstream tokens;
-  std::string line, token;
-
-  // TODO: Support .gz type
-  unsigned int DAcount = 0;
-  unsigned int samples = 0;
-  double DAFreq = {};
-  int pos = 0;
+  const std::string hapsFileName = identifyAppropriateHapsFile(hapsFileRoot);
+  int markers = 0;
   int monomorphic = 0;
 
-  std::ifstream hapsFile;
-  hapsFile.open(hapsFileName.data());
-  if(hapsFile.is_open()) {
-    while (getline(hapsFile, line)) {
-      tokens = std::stringstream(line);
-      for(int i = 0; i < 5; i++)
-        tokens >> token;  // ignore the first five tokens
-      while (tokens >> token) {
-        if (token == "1") DAcount++;
-        samples++;
-      }
-      if (samples > mHaploidSampleSize)
-        mHaploidSampleSize = samples;
-      if (samples % 2 != 0)
-        throw std::runtime_error("Haps file contains a line with odd haploid sample size.");
-      if (DAcount > samples / 2)
-        DAcount = samples - DAcount;
-      DAFreq = DAcount / static_cast<double>(samples);
-      mAllSNPsFreq.emplace_back(std::min(DAFreq, 1 - DAFreq));
-      mAllSNPsMinorAlleles.emplace_back(DAcount);
-      mAllSNPsAlleleCounts.emplace_back(samples);
-      if (DAcount == 0)
-        monomorphic++;
-      pos++;
+  // Each line is one marker: five descriptive columns, then one 0/1 allele per haploid sample
+  const auto processLine = [&](const std::string& line) {
+    std::stringstream tokens(line);
+    std::string token;
+    for (int i = 0; i < 5; i++) {
+      tokens >> token;  // ignore the first five tokens
     }
-    hapsFile.close();
-    fmt::print("Computed frequencies for {} haploid samples and {} "
-               "markers, {} of which are monomorphic.",
-               mHaploidSampleSize, pos, monomorphic);
+    unsigned int DAcount = 0;
+    unsigned int samples = 0;
+    while (tokens >> token) {
+      if (token == "1") DAcount++;
+      samples++;
+    }
+    mHaploidSampleSize = std::max(mHaploidSampleSize, samples);
+    if (samples % 2 != 0)
+      throw std::runtime_error("Haps file contains a line with odd haploid sample size.");
+    if (DAcount > samples / 2)
+      DAcount = samples - DAcount;
+    const double DAFreq = DAcount / static_cast<double>(samples);
+    mAllSNPsFreq.emplace_back(std::min(DAFreq, 1 - DAFreq));
+    mAllSNPsMinorAlleles.emplace_back(DAcount);
+    mAllSNPsAlleleCounts.emplace_back(samples);
+    if (DAcount == 0)
+      monomorphic++;
+    markers++;
+  };
 
+  if (fs::path(hapsFileName).extension() == ".gz") {
+    auto gzFile = gzopen(hapsFileName.c_str(), "r");
+    if (!gzFile) {
+      throw std::runtime_error(fmt::format("Could not open haps file: {}", hapsFileName));
+    }
+    while (!gzeof(gzFile)) {
+      const std::string line = readNextLineFromGzip(gzFile);
+      if (!line.empty()) processLine(line);
+    }
+    gzclose(gzFile);
   } else {
-    throw std::runtime_error(fmt::format("Could not open haps file: {}", hapsFileName));
+    std::ifstream hapsFile(hapsFileName);
+    if (!hapsFile.is_open()) {
+      throw std::runtime_error(fmt::format("Could not open haps file: {}", hapsFileName));
+    }
+    std::string line;
+    while (std::getline(hapsFile, line)) {
+      if (!line.empty()) processLine(line);
+    }
   }
+
+  fmt::print("Computed frequencies for {} haploid samples and {} markers, {} of which are monomorphic.\n",
+             mHaploidSampleSize, markers, monomorphic);
 }
 
 std::string Data::identifyAppropriateHapsFile(std::string_view hapsFileRoot) {
