@@ -1,7 +1,7 @@
 # This file is part of https://github.com/PalamaraLab/PrepareDecoding which is released under the GPL-3.0 license.
 # See accompanying LICENSE and COPYING for copyright notice and full details.
 
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.25...4.5)
 message(STATUS "Using CMake version ${CMAKE_VERSION}")
 
 set (CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
@@ -28,6 +28,8 @@ enable_sanitisers(project_settings)
 
 option(BUILD_SHARED_LIBS "Enable compilation of shared libraries" OFF)
 option(ENABLE_TESTING "Enable Test Builds" ON)
+option(PREPARE_DECODING_PYTHON_BINDINGS "Build the Python bindings" OFF)
+option(PREPARE_DECODING_BUILDING_FROM_PYPROJECT "Building from pyproject.toml (pip install): use pip's pybind11" OFF)
 
 # Fetch dependencies before enabling static analysis, so that clang-tidy and cppcheck don't analyse their sources
 include(cmake/Dependencies.cmake)
@@ -41,12 +43,6 @@ add_subdirectory(exe)
 if(ENABLE_TESTING)
     enable_testing()
     add_subdirectory(test)
-endif()
-
-option(ENABLE_UNITY "Enable Unity builds of projects" OFF)
-if(ENABLE_UNITY)
-    # Add for any project you want to apply unity builds for
-    set_target_properties(intro PROPERTIES UNITY_BUILD ON)
 endif()
 
 add_library(asmc::prepare_decoding ALIAS prepare_decoding_lib)
