@@ -11,6 +11,7 @@
 #include "Transition.hpp"
 #include "Utils.hpp"
 #include <algorithm>
+#include <cassert>
 #include <cstdlib>
 #include <filesystem>
 #include <fmt/core.h>

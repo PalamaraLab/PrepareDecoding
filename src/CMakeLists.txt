@@ -1,12 +1,6 @@
 # This file is part of https://github.com/PalamaraLab/PrepareDecoding which is released under the GPL-3.0 license.
 # See accompanying LICENSE and COPYING for copyright notice and full details.
 
-find_package(Eigen3 CONFIG REQUIRED)
-message(STATUS "Found Eigen3 ${Eigen3_VERSION}")
-
-find_package(fmt CONFIG REQUIRED)
-message(STATUS "Found {fmt} ${fmt_VERSION}")
-
 find_package(ZLIB REQUIRED)
 message(STATUS "Found zlib ${ZLIB_VERSION_STRING}")
 
@@ -91,14 +85,6 @@ if (BUILD_WITH_SMCPP_SUPPORT)
         add_compile_definitions(MPFR_USE_DEPRECATED_FUNCTIONS)
     endif ()
 
-    # Need to use PkgConfig to import gmp and mpfr
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(gmpxx REQUIRED IMPORTED_TARGET gmpxx)
-    pkg_check_modules(mpfr REQUIRED IMPORTED_TARGET mpfr)
-
-    find_package(cereal CONFIG REQUIRED)
-    message(STATUS "Found cereal ${cereal_VERSION}")
-
     add_library(smcpp_lib 3rd_party/smcpp.cpp 3rd_party/smcpp.hpp 3rd_party/mpreal.h)
 
     target_include_directories(
@@ -107,7 +93,9 @@ if (BUILD_WITH_SMCPP_SUPPORT)
             $<INSTALL_INTERFACE:3rd_party>
     )
 
-    target_link_libraries(smcpp_lib PRIVATE Eigen3::Eigen fmt::fmt PkgConfig::gmpxx PkgConfig::mpfr cereal::cereal)
+    # MPFR depends on GMP, so it must come first on the link line
+    target_include_directories(smcpp_lib PRIVATE ${MPFR_INCLUDES})
+    target_link_libraries(smcpp_lib PRIVATE Eigen3::Eigen fmt::fmt ${MPFR_LIBRARIES} GMP::gmpxx cereal::cereal)
     set_target_properties(smcpp_lib PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
     set_target_properties(smcpp_lib PROPERTIES CXX_CLANG_TIDY "")
     set_target_properties(smcpp_lib PROPERTIES CXX_CPPCHECK "")
@@ -127,7 +115,7 @@ if (PREPARE_DECODING_PYTHON_BINDINGS)
         FetchContent_Declare(
                 pybind11
                 GIT_REPOSITORY https://github.com/pybind/pybind11.git
-                GIT_TAG f5fbe867d2d26e4a0a9177a51f6e568868ad3dc8 # Version 3.0.1
+                GIT_TAG 97bf890db679505a14dfe547a5e77bb2bd05dc90 # Version 3.1.0
         )
         FetchContent_MakeAvailable(pybind11)
     endif()

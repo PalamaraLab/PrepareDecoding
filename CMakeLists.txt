@@ -3,7 +3,6 @@
 
 cmake_minimum_required(VERSION 3.16)
 message(STATUS "Using CMake version ${CMAKE_VERSION}")
-include(cmake/AutodetectVcpkgToolchainFile.cmake)
 
 set (CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 
@@ -27,11 +26,14 @@ set_project_warnings(project_warnings)
 include(cmake/Sanitisers.cmake)
 enable_sanitisers(project_settings)
 
-# allow for static analysis options
-include(cmake/StaticAnalysers.cmake)
-
 option(BUILD_SHARED_LIBS "Enable compilation of shared libraries" OFF)
 option(ENABLE_TESTING "Enable Test Builds" ON)
+
+# Fetch dependencies before enabling static analysis, so that clang-tidy and cppcheck don't analyse their sources
+include(cmake/Dependencies.cmake)
+
+# allow for static analysis options
+include(cmake/StaticAnalysers.cmake)
 
 add_subdirectory(src)
 add_subdirectory(exe)
@@ -52,19 +54,3 @@ add_library(asmc::project_warnings ALIAS project_warnings)
 add_library(asmc::project_settings ALIAS project_settings)
 add_library(asmc::smcpp_lib ALIAS smcpp_lib)
 add_executable(asmc::prepare_decoding_exe ALIAS prepare_decoding_exe)
-include(GNUInstallDirs)
-install(TARGETS prepare_decoding_lib project_warnings project_settings smcpp_lib EXPORT AsmcPrepareDecoding_runtime)
-
-
-install(
-        EXPORT AsmcPrepareDecoding_runtime
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/AsmcPrepareDecoding
-        NAMESPACE AsmcPrepareDecoding::
-        FILE AsmcPrepareDecoding_Runtime.cmake
-        COMPONENT AsmcPrepareDecoding_Runtime
-)
-
-install(
-        FILES cmake/AsmcPrepareDecodingConfig.cmake
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/AsmcPrepareDecoding
-)

@@ -126,7 +126,7 @@ void saveDemography(std::string_view outputDir, std::string_view demoCode) {
   auto fmtOutFile = fmt::output_file(fmt::format("{}.demo", outputFilename));
 
   for (auto i = 0ul; i < times.size(); ++i) {
-    fmtOutFile.print("{:#}\t{:#}\n", times.at(i), sizes.at(i));
+    fmtOutFile.print("{}\t{}\n", times.at(i), sizes.at(i));
   }
 }
 

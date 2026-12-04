@@ -4,57 +4,80 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/**'
+      - 'notebooks/**'
+      - '**.md'
   pull_request:
     branches:
       - '**'
+    paths-ignore:
+      - 'docs/**'
+      - 'notebooks/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel a PR's previous run when a new commit is pushed. Other events are grouped by commit SHA,
+# so pushes to main never cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
 
   build-and-test:
     name: Sanitiser checks
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
     env:
-      CXX: clang++-18
+      CXX: clang++-22
 
     steps:
 
-      - name: checkout repo & submodules
-        uses: actions/checkout@v5
+      - name: checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: true
-          fetch-depth: 0
+          persist-credentials: false
+
+      - name: install system packages
+        run: |
+          sudo apt -y update
+          sudo apt -y install libgmp-dev libmpfr-dev zlib1g-dev
 
       - name: make build directory
         run: mkdir build_dir
 
       - name: address sanitiser
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_ADDRESS=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_ADDRESS=ON
           cmake --build . --parallel 4 --target unit_tests
           ./test/unit_tests ~"Test prepare decoding"
         working-directory: build_dir
 
       - name: leak sanitiser
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_LEAK=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_LEAK=ON
           cmake --build . --parallel 4 --target unit_tests
           ./test/unit_tests
         working-directory: build_dir
 
       - name: undefined behaviour sanitiser
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_UNDEFINED_BEHAVIOUR=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_UNDEFINED_BEHAVIOUR=ON
           cmake --build . --parallel 4 --target unit_tests
           ./test/unit_tests
         working-directory: build_dir
 
       - name: thread sanitiser
         run: |
-          mv vcpkg_installed .. && rm -rf * && mv ../vcpkg_installed .
-          cmake .. -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_THREAD=ON
+          rm -rf ./*
+          cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITISER_THREAD=ON
           cmake --build . --parallel 4 --target unit_tests
           ./test/unit_tests ~"Test prepare decoding"
         working-directory: build_dir

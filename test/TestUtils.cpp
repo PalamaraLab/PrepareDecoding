@@ -13,6 +13,7 @@
 #include <vector>
 
 using Catch::Matchers::WithinAbs;
+using Catch::Matchers::WithinRel;
 
 namespace asmc {
 
@@ -20,8 +21,16 @@ TEST_CASE("Util: hypergeometric PMF specific values", "[Utils]") {
 
   Catch::StringMaker<double>::precision = 18;
 
-  CHECK_THAT(hypergeometricPmf(10'000, 4'270, 300, 87), WithinAbs(2.209102501827205049068452429E-7, 1e-9));
-  CHECK_THAT(hypergeometricPmf(10'000, 4'270, 300, 128), WithinAbs(0.047240111763330826329736938358, 1e-9));
+  CHECK_THAT(hypergeometricPmf(10'000, 4'270, 300, 87), WithinRel(2.209102501827205049068452429E-7, 1e-13));
+  CHECK_THAT(hypergeometricPmf(10'000, 4'270, 300, 128), WithinRel(0.047240111763330826329736938358, 1e-13));
+
+  // Population sizes typical of biobank allele counts: exact values from integer arithmetic
+  CHECK_THAT(hypergeometricPmf(302'964, 51'019, 50, 0), WithinRel(9.894190203784654e-05, 1e-13));
+  CHECK_THAT(hypergeometricPmf(302'964, 51'019, 50, 5), WithinRel(0.07143532200981233, 1e-13));
+  CHECK_THAT(hypergeometricPmf(302'964, 51'019, 50, 25), WithinRel(5.712933845048136e-08, 1e-13));
+
+  // Zero where the sample can't contain that many failures
+  CHECK(hypergeometricPmf(1'000, 997, 50, 2) == 0.0);
 }
 
 TEST_CASE("Util: hypergeometric PMF sums to one", "[Utils]") {

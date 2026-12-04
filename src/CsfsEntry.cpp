@@ -10,6 +10,8 @@
 #include <fmt/ostream.h>
 
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace asmc {
 
@@ -24,16 +26,20 @@ CSFSEntry::CSFSEntry(std::vector<double> timeVector, std::vector<double> sizeVec
 
     const std::string errorMessage =
         fmt::format("Time vector:\n{}\nSize vector:\n{}\n{}\nFrom: {} To: {}\nMalformed CSFS entry.",
-                    mTimeVector, mSizeVector, mCSFS, mFrom, mTo);
+                    mTimeVector, mSizeVector, fmt::streamed(mCSFS), mFrom, mTo);
     throw std::runtime_error(errorMessage);
   }
 }
 
 std::string CSFSEntry::toString() const {
-  Eigen::IOFormat csfsFmt(Eigen::FullPrecision, Eigen::DontAlignCols, " ", "\n");
-  return fmt::format("Time:\t{}\nSize:\t{}\nMu:\t{}\nSamples:\t{}\nInterval:\t{:#}\t{:#}\n{}",
-                     fmt::format("{:#}", fmt::join(mTimeVector, " ")), fmt::format("{:#}", fmt::join(mSizeVector, " ")),
-                     mMu, mSamples, mFrom, mTo, mCSFS.format(csfsFmt));
+  // One line per row of the CSFS matrix, its values separated by spaces
+  std::vector<std::string> csfsRows;
+  csfsRows.reserve(static_cast<std::size_t>(mCSFS.rows()));
+  for (Eigen::Index row = 0; row < mCSFS.rows(); ++row) {
+    csfsRows.push_back(fmt::format("{}", fmt::join(mCSFS.row(row), " ")));
+  }
+  return fmt::format("Time:\t{}\nSize:\t{}\nMu:\t{}\nSamples:\t{}\nInterval:\t{}\t{}\n{}", fmt::join(mTimeVector, " "),
+                     fmt::join(mSizeVector, " "), mMu, mSamples, mFrom, mTo, fmt::join(csfsRows, "\n"));
 }
 
 } // namespace asmc

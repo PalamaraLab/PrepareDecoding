@@ -6,7 +6,7 @@ FetchContent_Declare(
         Catch2
         GIT_SHALLOW TRUE
         GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-        GIT_TAG 2ab20a0e008845e02bd06248e61ca6e5ad1aba33 # version 3.3.1
+        GIT_TAG 08092139210881f01a34e60c5f2fd6afa0ea4024 # version 3.16.1
 )
 FetchContent_MakeAvailable(Catch2)
 message(STATUS "Obtained Catch2 ${Catch2_VERSION}")

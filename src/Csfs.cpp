@@ -5,6 +5,7 @@
 
 #include "EigenTypes.hpp"
 
+#include <cassert>
 #include <iostream>
 #include <fstream>
 #include <fmt/core.h>
@@ -102,7 +103,8 @@ CSFS CSFS::loadFromFile(std::string_view filename) {
 
     auto nowState = currentState(line);
     if (expectedCurrentState != nowState) {
-      throw std::runtime_error(fmt::format("Expected state {}, got {}", expectedCurrentState, nowState));
+      throw std::runtime_error(fmt::format("Expected state {}, got {}", fmt::underlying(expectedCurrentState),
+                                           fmt::underlying(nowState)));
     }
     std::stringstream tokens(line);
     switch (nowState) {
