@@ -21,14 +21,14 @@ jobs:
         include:
           - os: ubuntu-24.04
             arch: x86_64
-            py-vers-full: cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
-            py-vers-pr: cp311-*
+            py-vers-full: cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*
+            py-vers-pr: cp315-*
             before-all: dnf -y install gmp-devel mpfr-devel zlib-devel
             extra-env: ""
             mdt: ""
           - os: ubuntu-24.04-arm
             arch: aarch64
-            py-vers-full: cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
+            py-vers-full: cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*
             py-vers-pr: cp312-*
             before-all: dnf -y install gmp-devel mpfr-devel zlib-devel
             extra-env: ""
@@ -36,7 +36,7 @@ jobs:
           # Homebrew libraries target the runner's macOS version, so the deployment target must match it
           - os: macos-15
             arch: arm64
-            py-vers-full: cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
+            py-vers-full: cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*
             py-vers-pr: cp314-*
             before-all: brew install gmp mpfr
             extra-env: CC=clang CXX=clang++
@@ -50,6 +50,10 @@ jobs:
       CIBW_BEFORE_ALL: ${{ matrix.before-all }}
       CIBW_BEFORE_BUILD: pip install --upgrade pip setuptools wheel ninja numpy cython
       CIBW_ENVIRONMENT: ${{ matrix.extra-env }}
+      # Check every wheel against the regression reference outputs. This covers what the wheel bundles, such as
+      # the manylinux image's MPFR 3.1.6, which the Ubuntu regression workflow does not.
+      CIBW_TEST_REQUIRES: numpy
+      CIBW_TEST_COMMAND: cd {project}/test/regression && bash test_prepare_python.sh
       MACOSX_DEPLOYMENT_TARGET: ${{ matrix.mdt }}
 
     steps:
@@ -61,7 +65,7 @@ jobs:
           fetch-depth: 0
 
       - name: Build wheels
-        uses: pypa/cibuildwheel@v3.2.0
+        uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
 
       - uses: actions/upload-artifact@v4
         with:
