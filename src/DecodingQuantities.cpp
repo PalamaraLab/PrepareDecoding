@@ -15,6 +15,8 @@
 namespace asmc {
 
 DecodingQuantities::DecodingQuantities(CSFS& csfs, Transition& transition, double mu) {
+  // Members are assigned in the body, in the order the file format lists them, rather than in an initialiser list
+  // cppcheck-suppress useInitializationList
   mTime = transition.getTime();
   mMu = mu;
   mSize = transition.getSize();
@@ -80,7 +82,8 @@ DecodingQuantities::DecodingQuantities(CSFS& csfs, Transition& transition, doubl
 }
 
 int DecodingQuantities::nextPhys(int phys) {
-  if (phys < 0) throw std::runtime_error("Int overflow: " + std::to_string(phys));
+  // Distances start at 1 and grow, so a non-positive one means int overflow (and log10 needs a positive argument)
+  if (phys <= 0) throw std::runtime_error("Int overflow: " + std::to_string(phys));
   int log10 = static_cast<int>(std::max(0.0, std::floor(std::log10(phys)) - precision));
   int factor = static_cast<int>(std::pow(10, log10));
   return static_cast<int>(std::round(phys / static_cast<double>(factor) + 1) * factor);

@@ -73,7 +73,7 @@ CSFS CSFS::load(const std::vector<double>& times, const std::vector<double>& siz
 
 CSFS CSFS::loadFromFile(std::string_view filename) {
   std::ifstream file;
-  file.open(filename.data());
+  file.open(std::string(filename));
   std::string line;
   std::map<double, CSFSEntry> parsed;
   std::vector<double> timeVector = {};
@@ -212,7 +212,7 @@ void CSFS::fixAscertainment(Data data, unsigned int samples, Transition transiti
     mCompressedAscertainedEmissionTable = compressCSFS(mFoldedAscertainedCSFS);
 }
 
-mat_dt CSFS::computeClassicEmission(std::vector<double> expectedTimes, double mu) {
+mat_dt CSFS::computeClassicEmission(const std::vector<double>& expectedTimes, double mu) {
   array_dt emissionRow(expectedTimes.size());
   for(unsigned i = 0; i < expectedTimes.size(); i++) {
     emissionRow(i) = std::exp(-2 * expectedTimes[i] * mu);
@@ -314,7 +314,7 @@ std::map<double, CSFSEntry> CSFS::foldCSFS(std::map<double, CSFSEntry> csfsMap) 
       }
     }
     foldedEntry.setCSFSMatrix(thisCsfs_double_folded);
-    foldedCSFS.emplace(std::make_pair(from, foldedEntry));
+    foldedCSFS.emplace(from, foldedEntry);
     }
   return foldedCSFS;
 }

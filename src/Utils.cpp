@@ -46,7 +46,7 @@ std::string readNextLineFromGzip(gzFile& gzFileHandle) {
   std::array<char, 512> buffer = {};
   std::string line;
 
-  char* successful_read = nullptr;
+  const char* successful_read = nullptr;
   do {
     successful_read = gzgets(gzFileHandle, buffer.data(), static_cast<int>(buffer.size()));
 
@@ -69,7 +69,7 @@ int writegz(gzFile& file, const std::string& s) {
 
 std::pair<std::vector<double>, std::vector<double>> readDemographic(std::string_view demographicFile) {
   std::vector<double> times, sizes;
-  std::ifstream file(demographicFile.data());
+  std::ifstream file{std::string(demographicFile)};
   std::string line;
   double size = {}, t = {};
   while(std::getline(file, line)) {
@@ -83,7 +83,7 @@ std::pair<std::vector<double>, std::vector<double>> readDemographic(std::string_
 
 std::vector<double> readDiscretization(std::string_view discretizationFile) {
   std::vector<double> discs;
-  std::ifstream file(discretizationFile.data());
+  std::ifstream file{std::string(discretizationFile)};
   std::string line;
   while(std::getline(file, line)) discs.emplace_back(std::stod(line));
   return discs;

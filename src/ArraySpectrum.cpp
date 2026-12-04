@@ -2,6 +2,7 @@
 // See accompanying LICENSE and COPYING for copyright notice and full details.
 
 #include <cassert>
+#include <stdexcept>
 #include <vector>
 #include <iostream>
 #include <unordered_map>
@@ -40,6 +41,9 @@ ArraySpectrum::ArraySpectrum(Data data, unsigned samples) {
         spectrumCopy = std::vector<double>(spectra::spectrumUkbb300.begin(), spectra::spectrumUkbb300.end());
         mMonomorphicProbability = spectra::pssUkbb300;
         break;
+      default:
+        throw std::runtime_error(
+            fmt::format("No built-in UKBB frequencies for {} samples: use 50, 100, 200 or 300", freq.getNumSamples()));
       }
     }
 

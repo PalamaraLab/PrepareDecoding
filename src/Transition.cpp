@@ -91,8 +91,8 @@ std::vector<double> Transition::getTimeExponentialQuantiles(int numQuantiles, co
 }
 
 // unoptimized
-std::vector<double> Transition::getTimeErlangQuantiles(int numQuantiles, std::vector<double> timeVector,
-                                           std::vector<double> sizeFromVector) {
+std::vector<double> Transition::getTimeErlangQuantiles(int numQuantiles, const std::vector<double>& timeVector,
+                                                       const std::vector<double>& sizeFromVector) {
   double slice = 1. / numQuantiles;
   double nextQuant = slice;
   double timeStep = 0.1;
@@ -104,7 +104,8 @@ std::vector<double> Transition::getTimeErlangQuantiles(int numQuantiles, std::ve
   for (unsigned i = 0; i < timeVector.size() - 1; i++) {
     double coalRate = timeStep / sizeFromVector[i];
     double notCoalRate = 1 - coalRate;
-    for (double t = timeVector[i]; t < timeVector[i + 1] && t < MAX_T; t += timeStep) {
+    // A floating-point counter: t accumulates rounding as it steps, and the quantiles depend on exactly those values
+    for (double t = timeVector[i]; t < timeVector[i + 1] && t < MAX_T; t += timeStep) { // NOLINT(bugprone-float-loop-counter)
       pNotCoal *= notCoalRate;
       normalizer += t * coalRate * pNotCoal;
     }
@@ -114,7 +115,7 @@ std::vector<double> Transition::getTimeErlangQuantiles(int numQuantiles, std::ve
   for (unsigned i = 0; i < timeVector.size() - 1; i++) {
     double coalRate = timeStep / sizeFromVector[i];
     double notCoalRate = 1 - coalRate;
-    for (double t = timeVector[i]; t < timeVector[i + 1] && t < MAX_T; t += timeStep) {
+    for (double t = timeVector[i]; t < timeVector[i + 1] && t < MAX_T; t += timeStep) { // NOLINT(bugprone-float-loop-counter)
       pNotCoal *= notCoalRate;
       normalizedCumulative += t * coalRate * pNotCoal / normalizer;
       if (normalizedCumulative >= nextQuant) {
@@ -199,42 +200,6 @@ std::tuple<vec_dt, vec_dt, vec_dt, vec_dt> Transition::getLinearTimeDecodingQuan
   return std::make_tuple(D, B, U, RR);
 }
 
-// note: can compute these in linear time instead of building transition matrix (quadratic)
-std::tuple<vec_dt, vec_dt, vec_dt, vec_dt> Transition::getLinearTimeDecodingQuantitiesGivenTransition(mat_dt T) {
-  vec_dt D;
-  auto N = static_cast<unsigned int>(T.cols());
-  vec_dt B(N - 1);
-  vec_dt U(N - 1);
-  vec_dt RR(N - 1);
-  D = T.diagonal();
-  for (unsigned i = 0; i < N - 1; i++) B[i] = T(i + 1, i); // below
-  for (unsigned i = 0; i < N - 1; i++) U[i] = T(i, i + 1); // above
-  for (unsigned i = 0; i < N - 2; i++) {
-    // ratio of columns
-    if (T(i, N - 1) == T(i + 1, N - 1))
-      RR[i] = 1.; // avoids 0/0 for totally linked sites in which T = identity
-    else
-      RR[i] = T(i, N - 1) / T(i + 1, N - 1);
-  }
-  return std::make_tuple(D, B, U, RR);
-}
-
-mat_dt Transition::transitionMatrix(double r) {
-  std::vector<double> expIntervals = expectedIntervalTimesPiecewise();
-  mat_dt matrix;
-  int nExpIntervals = static_cast<int>(expIntervals.size());
-  matrix.resize(nExpIntervals, nExpIntervals);
-  for (unsigned i = 0; i < mDiscretization.size() - 1; i++) {
-    double timeS = expIntervals[i];
-    for (unsigned j = 0; j < mDiscretization.size() - 1; j++) {
-      double fromTime = mDiscretization[j];
-      double toTime = mDiscretization[j + 1];
-      matrix(i, j) = getTransitionFromStoInterval(r, timeS, fromTime, toTime, mType);
-    }
-  }
-  return matrix;
-}
-
 // can change this for other models (e.g. piecewise exponential)
 mat_dt Transition::getExponentiatedTransitionMatrix(double N, double r, double time, TransitionType type) {
   three_dt mat3;
@@ -266,6 +231,47 @@ mat_dt Transition::getExponentiatedTransitionMatrix(double N, double r, double t
     }
 }
 
+// getLinearTimeDecodingQuantitiesGivenTransition and transitionMatrix are unused: they build the full (quadratic)
+// transition matrix that getLinearTimeDecodingQuantitiesAndMatrixGivenDistance avoids, and are kept as a reference.
+
+// note: can compute these in linear time instead of building transition matrix (quadratic)
+// cppcheck-suppress unusedPrivateFunction
+std::tuple<vec_dt, vec_dt, vec_dt, vec_dt> Transition::getLinearTimeDecodingQuantitiesGivenTransition(mat_dt T) {
+  vec_dt D;
+  auto N = static_cast<unsigned int>(T.cols());
+  vec_dt B(N - 1);
+  vec_dt U(N - 1);
+  vec_dt RR(N - 1);
+  D = T.diagonal();
+  for (unsigned i = 0; i < N - 1; i++) B[i] = T(i + 1, i); // below
+  for (unsigned i = 0; i < N - 1; i++) U[i] = T(i, i + 1); // above
+  for (unsigned i = 0; i < N - 2; i++) {
+    // ratio of columns
+    if (T(i, N - 1) == T(i + 1, N - 1))
+      RR[i] = 1.; // avoids 0/0 for totally linked sites in which T = identity
+    else
+      RR[i] = T(i, N - 1) / T(i + 1, N - 1);
+  }
+  return std::make_tuple(D, B, U, RR);
+}
+
+// cppcheck-suppress unusedPrivateFunction
+mat_dt Transition::transitionMatrix(double r) {
+  std::vector<double> expIntervals = expectedIntervalTimesPiecewise();
+  mat_dt matrix;
+  int nExpIntervals = static_cast<int>(expIntervals.size());
+  matrix.resize(nExpIntervals, nExpIntervals);
+  for (unsigned i = 0; i < mDiscretization.size() - 1; i++) {
+    double timeS = expIntervals[i];
+    for (unsigned j = 0; j < mDiscretization.size() - 1; j++) {
+      double fromTime = mDiscretization[j];
+      double toTime = mDiscretization[j + 1];
+      matrix(i, j) = getTransitionFromStoInterval(r, timeS, fromTime, toTime, mType);
+    }
+  }
+  return matrix;
+}
+
 double Transition::getTransitionFromStoInterval(double r, double timeS, double fromTime, double toTime,
                                                 TransitionType type) {
   return getCumulativeTransitionProbability(r, timeS, toTime, type) // toCum
@@ -274,6 +280,7 @@ double Transition::getTransitionFromStoInterval(double r, double timeS, double f
 
 std::vector<double> Transition::expectedIntervalTimesPiecewise() {
   std::vector<double> expectedTimes;
+  expectedTimes.reserve(mDiscretization.size() - 1);
   for (unsigned i = 0; i < mDiscretization.size() - 1; i++) {
     expectedTimes.push_back(
         expectedTimeFromStoT(mDiscretization[i], mDiscretization[i + 1]));

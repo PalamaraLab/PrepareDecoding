@@ -7,10 +7,8 @@
 #include "Utils.hpp"
 #include <cstdlib>
 #include <cxxopts.hpp>
-#include <filesystem>
 #include <fmt/core.h>
 
-namespace fs = std::filesystem;
 using namespace asmc;
 
 /* DecodingQuantities prepareDecoding(std::string_view demographicFile, std::string_view discretizationFile, */
@@ -21,11 +19,8 @@ using namespace asmc;
 int main(int argc, char* argv[]) {
 
   const std::string VERSION("1.0");
-  const std::string VERSION_DATE("July 1, 2018");
   const std::string YEAR("2018");
-  const std::string LICENSE("GPL v3");
   const std::string WEBSITE("www.palamaralab.org/software/ASMC");
-  const std::string PROGRAM("ASMC");
 
   fmt::print(R"header(
  █████╗   ███████╗  ███╗   ███╗   ██████╗
