@@ -1,9 +1,10 @@
-[![Unit tests: Ubuntu](https://github.com/PalamaraLab/PrepareDecoding/workflows/Unit%20tests:%20Ubuntu/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
-[![Unit tests: macOS](https://github.com/PalamaraLab/PrepareDecoding/workflows/Unit%20tests:%20macOS/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
-[![Regression test](https://github.com/PalamaraLab/PrepareDecoding/workflows/Regression%20test/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
+[![Unit tests: Ubuntu](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/unit-ubuntu.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/unit-ubuntu.yml)
+[![Unit tests: macOS](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/unit-macos.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/unit-macos.yml)
+[![Regression test](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/regression.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/regression.yml)
+[![Python wheels](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/python-wheels.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/python-wheels.yml)
 
-[![Static analysis checks](https://github.com/PalamaraLab/PrepareDecoding/workflows/Static%20analysis%20checks/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
-[![Sanitiser checks](https://github.com/PalamaraLab/PrepareDecoding/workflows/Sanitiser%20checks/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions)
+[![Static analysis checks](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/static-analysis.yml)
+[![Sanitiser checks](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/sanitisers.yml/badge.svg)](https://github.com/PalamaraLab/PrepareDecoding/actions/workflows/sanitisers.yml)
 [![codecov](https://codecov.io/gh/PalamaraLab/PrepareDecoding/branch/main/graph/badge.svg)](https://codecov.io/gh/PalamaraLab/PrepareDecoding)
 
 # ASMC Prepare Decoding
@@ -17,6 +18,12 @@ This is a Python-wrapped C++ project with prebuilt CPython wheels targeting many
 | Linux x86_64                | ❌    | ✅    | ✅    | ✅    | ✅    | ✅    | ✅    |
 | Linux aarch64               | ❌    | ✅    | ✅    | ✅    | ✅    | ✅    | ✅    |
 | macOS Apple Silicon (arm64) | ❌    | ✅    | ✅    | ✅    | ✅    | ✅    | ✅    |
+
+There are also wheels for the free-threaded builds of CPython 3.14 and 3.15, on the same platforms. The module doesn't
+declare itself safe to run without the global interpreter lock, so importing it turns the GIL back on.
+
+On other platforms, pip builds the package from its source distribution, which needs a C++17 compiler, CMake 3.25 or
+later, and the GMP, MPFR and zlib development packages.
 
 
 ## Quickstart

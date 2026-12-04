@@ -1,5 +1,8 @@
 name: Build python wheels
 
+# Wheel settings live in pyproject.toml ([tool.cibuildwheel]); this workflow only chooses runners, and the subset of
+# Python versions to build on pull requests.
+
 on:
   push:
     branches:
@@ -30,7 +33,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build_wheels_cloud:
+  build_wheels:
     name: Build wheels on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
@@ -38,44 +41,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # pr-build: the Python versions built on pull requests; other events build every version
           - os: ubuntu-26.04
-            arch: x86_64
-            py-vers-full: cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*
-            py-vers-pr: cp315-*
-            before-all: dnf -y install gmp-devel mpfr-devel zlib-devel
-            extra-env: ""
-            mdt: ""
+            pr-build: cp315-* cp315t-*
           - os: ubuntu-26.04-arm
-            arch: aarch64
-            py-vers-full: cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*
-            py-vers-pr: cp312-*
-            before-all: dnf -y install gmp-devel mpfr-devel zlib-devel
-            extra-env: ""
-            mdt: ""
-          # Homebrew libraries target the runner's macOS version, so the deployment target must match it
+            pr-build: cp312-*
           - os: macos-15
-            arch: arm64
-            py-vers-full: cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*
-            py-vers-pr: cp314-*
-            before-all: brew install gmp mpfr
-            extra-env: CC=clang CXX=clang++
-            mdt: 15
+            pr-build: cp314-*
 
     env:
-      CIBW_BUILD: ${{ github.event_name != 'pull_request' && matrix.py-vers-full || matrix.py-vers-pr }}
-      CIBW_SKIP: cp3*-musllinux_*
-      CIBW_ARCHS: ${{ matrix.arch }}
-      CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
-      CIBW_BEFORE_ALL: ${{ matrix.before-all }}
-      CIBW_ENVIRONMENT: ${{ matrix.extra-env }}
-      # Check every wheel against the regression reference outputs. This covers what the wheel bundles, such as
-      # the manylinux image's MPFR 3.1.6, which the Ubuntu regression workflow does not.
-      CIBW_TEST_REQUIRES: numpy
-      CIBW_TEST_COMMAND: cd {project}/test/regression && bash test_prepare_python.sh
-      MACOSX_DEPLOYMENT_TARGET: ${{ matrix.mdt }}
+      CIBW_BUILD: ${{ github.event_name == 'pull_request' && matrix.pr-build || '*' }}
 
     steps:
-
       - name: checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,13 +63,51 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-cloud-${{ matrix.os }}
+          name: dist-wheels-${{ matrix.os }}
           path: ./wheelhouse/*.whl
+          retention-days: 1
+
+  build_sdist:
+    name: Build source distribution
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: 3.14
+
+      - name: install system packages
+        run: |
+          sudo apt -y update
+          sudo apt -y install libgmp-dev libmpfr-dev zlib1g-dev
+
+      - name: build sdist
+        run: |
+          python -m pip install build
+          python -m build --sdist
+
+      # Install from the SDist alone, to check it contains everything the build needs
+      - name: check the sdist builds and passes the regression test
+        run: |
+          python -m pip install dist/*.tar.gz
+          cd test/regression && bash test_prepare_python.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-sdist
+          path: dist/*.tar.gz
           retention-days: 1
 
   upload_all:
     name: Upload to PyPI
-    needs: [build_wheels_cloud]
+    needs: [build_wheels, build_sdist]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     if: ${{ github.event_name == 'release' && github.event.action == 'published' }}
@@ -101,13 +116,13 @@ jobs:
       id-token: write  # for PyPI Trusted Publishing
 
     steps:
-      - name: Download wheels from cloud runners
+      - name: Download wheels and sdist
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: wheels-cloud-*
+          pattern: dist-*
           merge-multiple: true
-          path: wheels
+          path: dist
 
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
-          packages_dir: wheels/
+          packages-dir: dist/
