@@ -15,7 +15,7 @@ authors = [
     { name = "PalamaraLab (https://palamaralab.github.io/)" }
 ]
 # Wheels are built for every Python this allows (see [tool.cibuildwheel])
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 dependencies = [
     'numpy',
@@ -25,7 +25,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",

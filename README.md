@@ -163,7 +163,7 @@ each for a newer release every few months, and when a new Python version comes o
 | [scikit-build-core](https://github.com/scikit-build/scikit-build-core/releases) | ≥ 1.1 | [pyproject.toml](pyproject.toml): the minimum also selects its default behaviour |
 | [cibuildwheel](https://github.com/pypa/cibuildwheel/releases) | 4.3.5 | [python-wheels.yml](.github/workflows/python-wheels.yml) (Dependabot) |
 | [zizmor](https://github.com/zizmorcore/zizmor/releases) | 1.31.1 | [zizmor-audit.yml](.github/workflows/zizmor-audit.yml) |
-| Python | 3.10 – 3.15 | see [adding a Python version](#adding-a-python-version) |
+| Python | 3.11 – 3.15 | see [adding a Python version](#adding-a-python-version) |
 | CI runners | Ubuntu 26.04, macOS 15 | [.github/workflows](.github/workflows) |
 | CI compilers | GCC 15, Clang 22 | [.github/workflows](.github/workflows) (`CXX`, and `CLANGTIDY` in static analysis) |
 | macOS deployment target | 15.0 | [pyproject.toml](pyproject.toml): must match the macOS runner, as Homebrew's libraries target it |
