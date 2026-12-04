@@ -48,7 +48,6 @@ jobs:
       CIBW_ARCHS: ${{ matrix.arch }}
       CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
       CIBW_BEFORE_ALL: ${{ matrix.before-all }}
-      CIBW_BEFORE_BUILD: pip install --upgrade pip setuptools wheel ninja numpy cython
       CIBW_ENVIRONMENT: ${{ matrix.extra-env }}
       # Check every wheel against the regression reference outputs. This covers what the wheel bundles, such as
       # the manylinux image's MPFR 3.1.6, which the Ubuntu regression workflow does not.
@@ -58,10 +57,9 @@ jobs:
 
     steps:
 
-      - name: checkout repo & submodules
+      - name: checkout repo
         uses: actions/checkout@v5
         with:
-          submodules: true
           fetch-depth: 0
 
       - name: Build wheels
