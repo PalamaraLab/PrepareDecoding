@@ -433,7 +433,8 @@ void Transition::computeCoalescentVectors() {
       cumulativeCoalesceFromStoTsmart(expTimeFrom, timeTo));
   }
   // do U and RR up to states - 2
-  mColumnRatios.resize(mStates - 1);
+  // Element 0 is never computed: zero it, as the original Java implementation did, rather than leave it uninitialised
+  mColumnRatios = vec_dt::Zero(mStates - 1);
   // TODO: starting from 1, is this intended?
   for (unsigned i = 1; i < mStates - 1; i++) {
     double thisCR = mProbNotCoalesceBetweenTimeIntervals[i] *
