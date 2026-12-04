@@ -1,36 +1,45 @@
 name: Unit test coverage
 
+# Runs on main only: Codecov tracks coverage of the default branch, and pull requests from forks can't read the
+# upload token.
 on:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - '**'
+    paths-ignore:
+      - 'docs/**'
+      - 'notebooks/**'
+      - '**.md'
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# Group by commit SHA, so pushes to main never cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
 
   build-and-test:
     name: Unit test coverage
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
     env:
-      CXX: g++-13
+      CXX: g++-15
 
     steps:
 
       - name: checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: install tools
         run: |
           sudo apt -y update
-          sudo apt -y install lcov libcurl4-openssl-dev libgmp-dev libmpfr-dev zlib1g-dev
+          sudo apt -y install lcov libgmp-dev libmpfr-dev zlib1g-dev
 
       - name: make build directory
         run: mkdir build_dir
@@ -42,12 +51,16 @@ jobs:
           ctest -j4 --output-on-failure
         working-directory: build_dir
 
-      - name: upload coverage results
+      - name: process coverage
         run: |
           lcov --directory . --capture --output-file coverage.info
           lcov --remove coverage.info '/usr/*' '*/_deps/*' '*/test/*' --output-file coverage.info --ignore-errors unused
           lcov --list coverage.info
-          bash <(curl https://codecov.io/bash) -f coverage.info
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         working-directory: build_dir
+
+      - name: upload coverage to codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: build_dir/coverage.info
+          fail_ci_if_error: true

@@ -4,32 +4,48 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/**'
+      - 'notebooks/**'
+      - '**.md'
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - 'docs/**'
+      - 'notebooks/**'
+      - '**.md'
   release:
     types:
       - published
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# Cancel a PR's previous run when a new commit is pushed. Other events are grouped by commit SHA,
+# so pushes to main and releases never cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build_wheels_cloud:
     name: Build wheels on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             arch: x86_64
             py-vers-full: cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*
             py-vers-pr: cp315-*
             before-all: dnf -y install gmp-devel mpfr-devel zlib-devel
             extra-env: ""
             mdt: ""
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             arch: aarch64
             py-vers-full: cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*
             py-vers-pr: cp312-*
@@ -63,7 +79,6 @@ jobs:
       - name: checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Build wheels
@@ -78,7 +93,8 @@ jobs:
   upload_all:
     name: Upload to PyPI
     needs: [build_wheels_cloud]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
     if: ${{ github.event_name == 'release' && github.event.action == 'published' }}
     environment: release
     permissions:
