@@ -32,6 +32,12 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 
+[project.urls]
+Source = "https://github.com/PalamaraLab/PrepareDecoding"
+Issues = "https://github.com/PalamaraLab/PrepareDecoding/issues"
+Documentation = "https://github.com/PalamaraLab/PrepareDecoding/blob/main/docs/api.md"
+Changelog = "https://github.com/PalamaraLab/PrepareDecoding/blob/main/RELEASE_NOTES.md"
+
 [tool.scikit-build]
 # Use the defaults of the scikit-build-core version required above, so a newer one doesn't change the build
 minimum-version = "build-system.requires"
