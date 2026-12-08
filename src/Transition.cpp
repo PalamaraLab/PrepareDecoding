@@ -56,6 +56,12 @@ std::vector<double> Transition::getTimeExponentialQuantiles(int numQuantiles, co
   double nextQuantile = 1.0 / numQuantiles;
   std::vector<double> quantiles{0.0};
 
+  // A single quantile is the start time, 0. The loop below would never return: it returns only once it finds a second
+  // quantile, and its last interval runs to infinity.
+  if (numQuantiles <= 1) {
+    return quantiles;
+  }
+
   for (auto i = 0ul; i < timesWithInf.size() - 1; i++) {
     const double tStart = timesWithInf.at(i);
     const double tEnd = timesWithInf.at(i + 1);

@@ -69,8 +69,9 @@ def prepare_decoding(
     :param demography: the demographic file or code (e.g. 'CEU')
     :param discretization: the discretization file or discretization quantile information
     :param frequencies: the frequencies file, or built-in (e.g. 'UKBB')
-    :param csfs_file: optional file containing precalculated CSFS (default, CSFS will be calculated at runtime)
-    :param file_root: optional file root containing data from which frequencies may be calculated
+    :param csfs_file: optional file containing precalculated CSFS, computed with the same demography, discretization,
+        mutation rate and number of samples (default, CSFS will be calculated at runtime)
+    :param file_root: not supported: frequencies can't yet be calculated from haps files, so give frequencies
     :param samples: number of samples (default 300)
     :param mutation_rate: the mutation rate (default 1.65e-8)
     :return: a decoding quantities object

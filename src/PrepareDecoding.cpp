@@ -61,8 +61,9 @@ DecodingQuantities calculateDecodingQuantities(CSFS& csfs, const Demography& dem
   if (csfs.verify(times, sizes, mutRate, samples, discValues)) {
     fmt::print("Verified " + std::to_string(csfs.getCSFS().size()) + " CSFS entries.\n");
   } else {
-    throw std::runtime_error("CSFS could not be verified. The Python version can be used"
-                             "to fetch CSFS and prepare decoding quantities.");
+    throw std::runtime_error("CSFS could not be verified: it was computed with a different demography, "
+                             "discretization, mutation rate or number of samples (see the warning above). Use a CSFS "
+                             "file computed with the same settings, or don't give one, to compute the CSFS.");
   }
 
   csfs.fixAscertainment(data, samples, transition);

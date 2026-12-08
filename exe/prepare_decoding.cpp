@@ -18,9 +18,9 @@ using namespace asmc;
 /*                                           std::string_view CSFSFile) { */
 int main(int argc, char* argv[]) {
 
-  const std::string VERSION("1.0");
+  const std::string VERSION(PREPARE_DECODING_VERSION);
   const std::string YEAR("2018");
-  const std::string WEBSITE("www.palamaralab.org/software/ASMC");
+  const std::string WEBSITE("https://github.com/PalamaraLab/PrepareDecoding");
 
   fmt::print(R"header(
  █████╗   ███████╗  ███╗   ███╗   ██████╗
@@ -35,37 +35,44 @@ int main(int argc, char* argv[]) {
   fmt::print("GNU GPL v3, Copyright (C) {} Pier Palamara\n", YEAR);
   fmt::print("Manual: {}\n\n", WEBSITE);
 
-  cxxopts::Options options("ASMCprepareDecoding", "Precompute decoding quantities for ASMC");
+  cxxopts::Options options("prepare_decoding_exe", "Precompute decoding quantities for ASMC and FastSMC");
 
   // clang-format off
   options.add_options()
       ("D,demography",
-       "File with demographic model. If not specified, the default EU model will be used.",
+       "Required: a demographic model file (.demo), or a built-in population code such as CEU.",
        cxxopts::value<std::string>()->default_value(""))
       ("C,CSFS",
-       "File with precomputed CSFS. If not specified this program will try to compute it internally.",
+       "File with precomputed CSFS, computed with the same demography, discretization, mutation rate and number of "
+       "samples. If not specified, the CSFS is computed.",
        cxxopts::value<std::string>()->default_value(""))
       ("n,samples",
-       "Number of total samples to be used for emission probability. If not specified "
-       "will use min(300, sample size)",
+       "Number of haploid samples to be used for emission probability. Capped at the sample size of the "
+       "frequencies file.",
        cxxopts::value<unsigned int>()->default_value("300"))
       ("m,mut", "Mutation rate assumed by demographic model",
        cxxopts::value<double>()->default_value("1.65e-8"))
-      ("mutationQuantiles", "Infer desired number of discretization intervals from the distribution of mutation age.",
+      ("mutationQuantiles", "Not supported: ignored.",
        cxxopts::value<int>()->default_value("0"))
-      ("d,discretization", "File with vector of time discretization intervals",
+      ("d,discretization", "Required: a time discretization file (.disc).",
        cxxopts::value<std::string>()->default_value(""))
       ("o,outputFileRoot", "Output file root.",
        cxxopts::value<std::string>()->default_value(""))
-      ("f,fileRoot", "Root for name of hap/samples files from which allele "
-                     " frequencies for array data should be read.",
+      ("f,fileRoot", "Not supported: computing frequencies from haps files. Use --freqFile.",
        cxxopts::value<std::string>()->default_value(""))
-      ("F,freqFile", "Plink .frq file containing minor allele frequencies for array data.",
+      ("F,freqFile", "Required: a Plink .frq file of minor allele frequencies, or the built-in UKBB (which needs "
+                     "--samples to be 50, 100, 200 or 300).",
        cxxopts::value<std::string>()->default_value(""))
+      ("h,help", "Print this help.")
   ;
   // clang-format on
 
   auto result = options.parse(argc, argv);
+
+  if (result.contains("help")) {
+    fmt::print("{}\n", options.help());
+    return EXIT_SUCCESS;
+  }
 
   const std::string demographicFile = result["demography"].as<std::string>();
   const std::string discretizationFile = result["discretization"].as<std::string>();
