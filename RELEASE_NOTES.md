@@ -1,5 +1,31 @@
 # Release Notes
 
+## v2.3.0 (2026-12-08)
+
+Wheels now available for Python 3.11-3.15 (inclusive), including free-threaded Python 3.14 and 3.15.
+A source distribution is now also published.
+Several bugs are fixed, and computed values are otherwise unchanged.
+
+### Breaking changes
+
+- Python 3.9 and 3.10 are no longer supported.
+- macOS wheels now need macOS 15 or later, on Apple Silicon: Intel macOS is no longer supported.
+- Numbers in `.csfs`, `.intervalsInfo` and `.demo` files are written in their shortest exact form: whole numbers
+  without `.0` (`30`, not `30.0`), and infinity as `inf`. Values are unchanged, and ASMC reads both forms.
+- An invalid discretization list now raises `ValueError`, instead of exiting Python.
+
+### Other changes
+
+- Fixed: `DecodingQuantities.Uvectors` returned the B vectors.
+- Fixed: a discretization without additional quantiles, such as `[[30.0, 10]]`, never finished.
+- Fixed: `prepare_decoding` modified a discretization list passed to it.
+- Fixed: the first `ColumnRatios` value in decoding quantities files was uninitialised. It is now 0.
+- Decoding quantities on macOS arm64 are now as accurate as on other platforms: they differed by up to 1e-10
+  (relative).
+- The executable has a `--help` option.
+- Wheels now bundle the GMP and MPFR libraries, under the LGPL.
+- Corrected and extended documentation.
+
 ## v2.2.5 (2025-09-26)
 
 Fix some typos and broken links.
