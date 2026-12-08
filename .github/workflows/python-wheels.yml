@@ -94,9 +94,10 @@ jobs:
           python -m build --sdist
 
       # Install from the SDist alone, to check it contains everything the build needs
-      - name: check the sdist builds and passes the regression test
+      - name: check the sdist builds and passes the tests
         run: |
-          python -m pip install dist/*.tar.gz
+          python -m pip install dist/*.tar.gz pytest
+          pytest test/python
           cd test/regression && bash test_prepare_python.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
