@@ -85,3 +85,4 @@ Descriptions of the file formats used can be found here:
 ## License
 
 This project is currently released under the GNU General Public License Version 3.
+The wheels also contain the GMP and MPFR libraries, released under the GNU Lesser General Public License (see COPYING).

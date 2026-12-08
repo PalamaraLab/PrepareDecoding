@@ -17,3 +17,10 @@ GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+The Python wheels of this program also contain the GMP and MPFR
+libraries, unmodified, as shared libraries. They are released under the
+GNU Lesser General Public License, version 3 or later (see
+COPYING.LESSER); GMP may alternatively be used under the GNU General
+Public License, version 2 or later. Their source code is available from
+<https://gmplib.org> and <https://www.mpfr.org>.
