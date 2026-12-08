@@ -65,9 +65,10 @@ path = "RELEASE_NOTES.md"
 # re-enables the GIL.
 [tool.cibuildwheel]
 skip = "*-musllinux_*"
-test-requires = "numpy"
-# Check every wheel against the regression reference outputs, which covers the libraries each wheel bundles
-test-command = "cd {project}/test/regression && bash test_prepare_python.sh"
+test-requires = ["numpy", "pytest"]
+# Test every wheel's Python API, and check it against the regression reference outputs, which covers the libraries
+# each wheel bundles
+test-command = "pytest {project}/test/python && cd {project}/test/regression && bash test_prepare_python.sh"
 
 [tool.cibuildwheel.linux]
 before-all = "dnf -y install gmp-devel mpfr-devel zlib-devel"
