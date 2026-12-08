@@ -40,6 +40,10 @@ dq = prepare_decoding(
 dq.save_decoding_quantities("CEU_UKBB")
 ```
 
+This takes a few minutes, mostly to calculate the CSFS.
+To reuse the CSFS with the same settings, save it with `dq.save_csfs("CEU_UKBB")` and pass
+`csfs_file="CEU_UKBB.csfs"` next time.
+
 See the [API documentation](docs/api.md) for every option, and [file formats](docs/file_formats.md) for the input and
 output files.
 
