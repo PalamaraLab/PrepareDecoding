@@ -9,7 +9,8 @@
 
 # Prepare Decoding
 
-Tool to compute decoding quantities.
+Prepare Decoding computes the decoding quantities that [ASMC and FastSMC](https://github.com/PalamaraLab/ASMC) use
+to infer pairwise coalescence times, from a demographic model, a time discretization and allele frequencies.
 
 ## Quickstart
 
@@ -23,7 +24,26 @@ pip install asmc-preparedecoding
 
 This Python package is currently available on Linux (x86_64 and aarch64) and macOS (Apple Silicon).
 
-Examples for using the Python package can be found in the following Jupyter notebook:
+For example, to compute decoding quantities for the built-in CEU demography and UK Biobank allele frequencies:
+
+```python
+from asmc.preparedecoding import prepare_decoding
+
+dq = prepare_decoding(
+    demography="CEU",                              # or a .demo file
+    discretization=[[30.0, 15], [100.0, 15], 39],  # or a .disc file
+    frequencies="UKBB",                            # or a .frq file
+    samples=300,
+)
+
+# Write CEU_UKBB.decodingQuantities.gz, the file ASMC reads
+dq.save_decoding_quantities("CEU_UKBB")
+```
+
+See the [API documentation](docs/api.md) for every option, and [file formats](docs/file_formats.md) for the input and
+output files.
+
+More examples for using the Python package can be found in the following Jupyter notebook:
 - [creating decoding quantities](notebooks/CreatingDecodingQuantities.ipynb)
 
 Please note that you must install Jupyter in order to view the notebook, and then open it:
@@ -80,12 +100,43 @@ cmake --build . --parallel 4 --target prepare_decoding_lib
 cmake --build . --parallel 4 --target prepare_decoding_exe
 ```
 
-You can optionally build the and run the unit tests:
+You can optionally build and run the unit tests:
 
 ```bash
 cmake --build . --parallel 4 --target unit_tests
 ctest --output-on-failure
 ```
+
+### Running the executable
+
+The executable does the same as the Python package, from the command line, and writes the decoding quantities, CSFS
+and intervals files.
+Run it with `--help` to see every option.
+For example, from the `build` directory:
+
+```bash
+./exe/prepare_decoding_exe \
+    --demography CEU \
+    --discretization ../test/regression/input_30-100-2000.disc \
+    --freqFile UKBB \
+    --samples 300 \
+    --outputFileRoot CEU_UKBB
+```
+
+### Testing the Python package
+
+Install the package from the repository root, with pytest, then run the Python tests and the regression tests:
+
+```bash
+pip install . pytest
+pytest test/python
+cd test/regression
+bash test_prepare_python.sh                                # the Python package
+bash test_prepare.sh ../../build/exe/prepare_decoding_exe  # the executable, if built as above
+```
+
+`pip install .` builds the C++ code, so it needs the same compiler and libraries as above.
+It is not an editable install: run it again after changing the C++ code.
 
 ## Extra tools for C++ developers
 

@@ -9,7 +9,8 @@
 
 # ASMC Prepare Decoding
 
-Tool to compute decoding quantities.
+Prepare Decoding computes the decoding quantities that [ASMC and FastSMC](https://github.com/PalamaraLab/ASMC) use
+to infer pairwise coalescence times, from a demographic model, a time discretization and allele frequencies.
 
 This is a Python-wrapped C++ project with prebuilt CPython wheels targeting manylinux_2_28 on Linux and macOS 15.0+ on Apple Silicon.
 
@@ -36,9 +37,25 @@ Most functionality is available through a Python package which can be installed 
 pip install asmc-preparedecoding
 ```
 
+For example, to compute decoding quantities for the built-in CEU demography and UK Biobank allele frequencies:
+
+```python
+from asmc.preparedecoding import prepare_decoding
+
+dq = prepare_decoding(
+    demography="CEU",                              # or a .demo file
+    discretization=[[30.0, 15], [100.0, 15], 39],  # or a .disc file
+    frequencies="UKBB",                            # or a .frq file
+    samples=300,
+)
+
+# Write CEU_UKBB.decodingQuantities.gz, the file ASMC reads
+dq.save_decoding_quantities("CEU_UKBB")
+```
+
 ### Example notebook
 
-Examples for using the Python package can be found in the following Jupyter notebook:
+More examples for using the Python package can be found in the following Jupyter notebook:
 - [creating decoding quantities](https://github.com/PalamaraLab/PrepareDecoding/blob/main/notebooks/CreatingDecodingQuantities.ipynb)
 
 Please note that to run the notebook you should first clone the repository and install Jupyter:
