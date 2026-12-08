@@ -53,6 +53,10 @@ dq = prepare_decoding(
 dq.save_decoding_quantities("CEU_UKBB")
 ```
 
+This takes a few minutes, mostly to calculate the CSFS.
+To reuse the CSFS with the same settings, save it with `dq.save_csfs("CEU_UKBB")` and pass
+`csfs_file="CEU_UKBB.csfs"` next time.
+
 ### Example notebook
 
 More examples for using the Python package can be found in the following Jupyter notebook:
@@ -81,3 +85,4 @@ Descriptions of the file formats used can be found here:
 ## License
 
 This project is currently released under the GNU General Public License Version 3.
+The wheels also contain the GMP and MPFR libraries, released under the GNU Lesser General Public License (see COPYING).

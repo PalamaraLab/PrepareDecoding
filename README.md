@@ -40,6 +40,10 @@ dq = prepare_decoding(
 dq.save_decoding_quantities("CEU_UKBB")
 ```
 
+This takes a few minutes, mostly to calculate the CSFS.
+To reuse the CSFS with the same settings, save it with `dq.save_csfs("CEU_UKBB")` and pass
+`csfs_file="CEU_UKBB.csfs"` next time.
+
 See the [API documentation](docs/api.md) for every option, and [file formats](docs/file_formats.md) for the input and
 output files.
 
@@ -257,3 +261,5 @@ To drop a version, raise `requires-python` and remove its classifier.
 ## License
 
 This project is currently released under the GNU General Public License Version 3.
+The Python wheels also contain the GMP and MPFR libraries, released under the GNU Lesser General Public License (see
+[COPYING](COPYING)).
