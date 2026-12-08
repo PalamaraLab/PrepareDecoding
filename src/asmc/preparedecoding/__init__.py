@@ -5,36 +5,51 @@ from .preparedecoding_python_bindings import Discretization
 from .preparedecoding_python_bindings import Frequencies
 from .preparedecoding_python_bindings import save_demography
 
-from typing import Iterable, Union
+from typing import Union
 import numbers
-import sys
 
 DEFAULT_MU = 1.65e-8
 DEFAULT_SAMPLES = 300
 
 
-def _validate_discretization(discretization):
+def _is_discretization_pair(pair) -> bool:
+    """
+    Whether pair has the form [a, b] (or (a, b)), with a a number and b an integer, e.g. [15.0, 2].
+    """
+    return (
+        isinstance(pair, (list, tuple))
+        and len(pair) == 2
+        and isinstance(pair[0], numbers.Real)
+        and isinstance(pair[1], numbers.Integral)
+    )
+
+
+def _validate_discretization(discretization) -> Discretization:
+    """
+    Build a Discretization from a path to a discretization file, or from a list [[a, b], [c, d], ..., e]: pairs [a, b]
+    of an interval size a and a number of intervals b, followed by an optional integer e, the number of additional
+    quantiles to calculate. The list may hold only the integer. Its values are checked by the Discretization
+    constructor; this checks only its shape.
+
+    :param discretization: the path or the list, which is not modified
+    :return: the Discretization
+    :raises ValueError: if discretization is neither a string nor a list of that form
+    """
     if isinstance(discretization, str):
         return Discretization(discretization)
-    else:
-        valid = len(discretization) > 0
-        if isinstance(discretization[-1], numbers.Integral):
-            additional = discretization.pop()
-        else:
-            additional = 0
-        for x in discretization:
-            if not isinstance(x, list) and not len(x) == 2:
-                valid = False
-                break
-            if not isinstance(x[0], numbers.Real) or not isinstance(x[1], numbers.Integral):
-                valid = False
-        if valid:
-            return Discretization(discretization, additional)
-        else:
-            print("Invalid discretization: expected a path to a file, or a list of the form [[a, b], [c, d], e], where"
-                  "each tuple [a, b] is a number and quantity, e.g. [15.0, 2] and e is an optional additional number"
-                  "of quantiles to be calculated.")
-            sys.exit(1)
+
+    if isinstance(discretization, list) and discretization:
+        # Copy, so the caller's list is left as it was
+        pairs = list(discretization)
+        additional = pairs.pop() if isinstance(pairs[-1], numbers.Integral) else 0
+        if all(_is_discretization_pair(pair) for pair in pairs):
+            return Discretization(pairs, additional)
+
+    raise ValueError(
+        f"Invalid discretization {discretization!r}: expected a path to a file, or a list of the form "
+        "[[a, b], [c, d], e], where each pair [a, b] is an interval size and a number of intervals, e.g. [15.0, 2], "
+        "and e is an optional number of additional quantiles to calculate."
+    )
 
 
 def prepare_decoding(
