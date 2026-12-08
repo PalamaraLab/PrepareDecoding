@@ -59,7 +59,7 @@ PYBIND11_MODULE(preparedecoding_python_bindings, m) {
         .def_property_readonly("physDistances", &DecodingQuantities::getPhysDistances)
         .def_property_readonly("Dvectors", &DecodingQuantities::getDvectors)
         .def_property_readonly("Bvectors", &DecodingQuantities::getBvectors)
-        .def_property_readonly("Uvectors", &DecodingQuantities::getBvectors)
+        .def_property_readonly("Uvectors", &DecodingQuantities::getUvectors)
         .def_property_readonly("rowRatioVectors", &DecodingQuantities::getRowRatioVectors)
         .def_property_readonly("homozygousEmissions", &DecodingQuantities::getHomozygousEmissions)
         .def_property_readonly("columnRatios", &DecodingQuantities::getColumnRatios)
